@@ -1,0 +1,146 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from app.api.dependencies import get_github_client
+
+from app.integrations.github.client import GitHubClient
+
+from app.schemas.repository import (
+    RepositoryRequest,
+    RepositoryResponse,
+    RepositoryBranches,
+    RepositorySnapshot
+)
+
+from app.schemas.repository_tree import (
+    RepositoryTreeResponse
+)
+
+from app.schemas.repository_file import (
+    RepositoryFilesResponse
+)
+
+from app.services.repository_service import RepositoryService
+from app.services.repository_tree_service import RepositoryTreeService
+from app.services.file_filter_service import FileFilterService
+
+
+router = APIRouter(
+    prefix="/repositories",
+    tags=["Repositories"]
+)
+
+
+GitHubDependency = Annotated[
+    GitHubClient,
+    Depends(get_github_client)
+]
+
+
+@router.post(
+    "/metadata",
+    response_model=RepositoryResponse,
+    summary="Retrieve repository metadata"
+)
+def get_repository_metadata(
+    request: RepositoryRequest,
+    client: GitHubDependency
+):
+
+    service = RepositoryService(client)
+
+    return service.get_repository_details(
+        str(request.repository_url)
+    )
+
+
+@router.post(
+    "/branches",
+    response_model=RepositoryBranches,
+    summary="Retrieve repository branches"
+)
+def get_repository_branches(
+    request: RepositoryRequest,
+    client: GitHubDependency
+):
+
+    service = RepositoryService(client)
+
+    return service.get_repository_branches(
+        str(request.repository_url)
+    )
+
+
+@router.post(
+    "/snapshot",
+    response_model=RepositorySnapshot,
+    summary="Retrieve repository snapshot"
+)
+def get_repository_snapshot(
+    request: RepositoryRequest,
+    client: GitHubDependency
+):
+
+    service = RepositoryService(client)
+
+    return service.get_repository_snapshot(
+        str(request.repository_url),
+        request.branch
+    )
+
+
+@router.post(
+    "/tree",
+    response_model=RepositoryTreeResponse,
+    summary="Retrieve repository file tree"
+)
+def get_repository_tree(
+    request: RepositoryRequest,
+    client: GitHubDependency
+):
+
+    repository_service = RepositoryService(client)
+
+    tree_service = RepositoryTreeService(client)
+
+    snapshot = repository_service.get_repository_snapshot(
+        str(request.repository_url),
+        request.branch
+    )
+
+    return tree_service.get_repository_tree(snapshot)
+
+
+@router.post(
+    "/files",
+    response_model=RepositoryFilesResponse,
+    summary="Retrieve filtered repository files"
+)
+def get_repository_files(
+    request: RepositoryRequest,
+    client: GitHubDependency
+):
+
+    repository_service = RepositoryService(client)
+
+    tree_service = RepositoryTreeService(client)
+
+    filter_service = FileFilterService()
+
+    snapshot = repository_service.get_repository_snapshot(
+        str(request.repository_url),
+        request.branch
+    )
+
+    tree = tree_service.get_repository_tree(snapshot)
+
+    filtered = filter_service.filter_repository_files(tree)
+
+    return RepositoryFilesResponse(
+        repository_full_name=tree.repository_full_name,
+        branch=tree.branch,
+        commit_sha=tree.commit_sha,
+        tree_sha=tree.tree_sha,
+        files=filtered
+    )

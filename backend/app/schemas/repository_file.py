@@ -62,3 +62,20 @@ class RepositoryFileContent(BaseModel):
     encoding: str = "utf-8"
 
     content: str
+
+
+class RepositoryFilesResponse(BaseModel):
+
+    repository_full_name: str
+
+    branch: str
+
+    commit_sha: str = Field(
+        pattern=r"^[a-fA-F0-9]{40}$"
+    )
+
+    tree_sha: str = Field(
+        pattern=r"^[a-fA-F0-9]{40}$"
+    )
+
+    files: FileFilterResult
