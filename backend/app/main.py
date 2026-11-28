@@ -3,6 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.api.routes.health import router as health_router
+from app.api.routes.repositories import router as repository_router
+from app.api.exception_handlers import (
+    register_exception_handlers
+)
 
 
 app = FastAPI(
@@ -11,6 +15,8 @@ app = FastAPI(
     description="AI-Powered GitHub Repository Auditor",
     debug=settings.DEBUG
 )
+
+register_exception_handlers(app)
 
 
 # CORS configuration
@@ -28,6 +34,11 @@ app.add_middleware(
 
 app.include_router(
     health_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    repository_router,
     prefix=settings.API_V1_PREFIX
 )
 

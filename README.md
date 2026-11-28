@@ -86,6 +86,49 @@ CodePulse is an intelligent software auditing platform designed to analyze GitHu
 
 CodePulse is designed to analyze untrusted repositories without executing their source code. Sensitive credentials must be stored in environment variables and must never be committed to version control.
 
+## GitHub Repository Integration
+
+CodePulse supports secure retrieval and inspection of
+public GitHub repositories.
+
+### Implemented Features
+
+- GitHub REST API authentication
+- Strict repository URL validation
+- Repository metadata and language retrieval
+- Branch and commit resolution
+- Commit-pinned repository snapshots
+- Recursive repository tree retrieval
+- Priority-based source file selection
+- Sensitive filename exclusion
+- File count and size limits
+- Base64 file content decoding
+- Git blob SHA verification
+- UTF-8 source content validation
+- Centralized API exception handling
+- Automated unit and integration testing
+
+### Repository API
+
+| Method | Endpoint |
+|--------|----------|
+| POST | /api/v1/repositories/metadata |
+| POST | /api/v1/repositories/branches |
+| POST | /api/v1/repositories/snapshot |
+| POST | /api/v1/repositories/tree |
+| POST | /api/v1/repositories/files |
+
+### Current Retrieval Limits
+
+- Maximum individual file size: 256 KiB
+- Maximum selected files: 500
+- Maximum selected file size total: 10 MiB
+- Maximum processed tree entries: 50,000
+- Public GitHub repositories only
+
+Repository source code is retrieved for static analysis
+without executing it.
+
 ## Project Status
 
 Under active development.

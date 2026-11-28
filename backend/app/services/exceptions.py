@@ -32,3 +32,27 @@ class InvalidRepositoryTreeError(RepositoryServiceError):
     """Raised when repository tree data is invalid."""
 
     pass
+
+
+class FileContentError(RepositoryServiceError):
+    """Base exception for file content retrieval errors."""
+
+    pass
+
+
+class InvalidFileContentError(FileContentError):
+    """Raised when file content is invalid."""
+
+    pass
+
+
+class UnsupportedFileEncodingError(FileContentError):
+    """Raised when file encoding is unsupported."""
+
+    pass
+
+
+class FileNotAllowedError(FileContentError):
+    """Raised when a file violates retrieval policy."""
+
+    pass
