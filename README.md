@@ -117,6 +117,7 @@ public GitHub repositories.
 | POST | /api/v1/repositories/snapshot |
 | POST | /api/v1/repositories/tree |
 | POST | /api/v1/repositories/files |
+| POST | /api/v1/repositories/intelligence | Generate a unified repository intelligence report |
 
 ### Current Retrieval Limits
 
