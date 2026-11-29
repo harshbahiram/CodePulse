@@ -202,7 +202,7 @@ class RepositoryContextService:
 
             languages = (
                 self.repository_service
-                ._get_repository_languages(
+                .get_repository_languages(
                     snapshot.repository
                 )
             )
@@ -222,6 +222,10 @@ class RepositoryContextService:
                     )
                 )
             )
+
+        except GitHubRateLimitError:
+
+            raise
 
         candidates = sorted(
             (
@@ -369,3 +373,4 @@ class RepositoryContextService:
 
             warnings=warnings
         )
+

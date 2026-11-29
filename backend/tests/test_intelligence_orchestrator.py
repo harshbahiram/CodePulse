@@ -309,3 +309,94 @@ def test_subclass_serialization(
     result = orchestrator.analyze(context)
 
     assert result.model_dump()["language"]["total_files"] == 25
+
+def test_structure_reuses_existing_results(
+    orchestrator,
+    context
+):
+
+    framework = (
+        orchestrator.framework_analyzer
+        .analyze.return_value
+    )
+
+    dependency = (
+        orchestrator.dependency_analyzer
+        .analyze.return_value
+    )
+
+    orchestrator.analyze(context)
+
+    orchestrator.structure_analyzer.analyze.assert_called_once_with(
+        context,
+        framework_result=framework,
+        dependency_result=dependency
+    )
+
+
+def test_framework_reuses_dependency_report(
+    orchestrator,
+    context
+):
+
+    dependency = (
+        orchestrator.dependency_analyzer
+        .analyze.return_value
+    )
+
+    orchestrator.analyze(context)
+
+    orchestrator.framework_analyzer.analyze.assert_called_once_with(
+        context,
+        dependency_result=dependency
+    )
+
+
+def test_framework_and_dependency_run_once(
+    orchestrator,
+    context
+):
+
+    orchestrator.analyze(context)
+
+    orchestrator.framework_analyzer.analyze.assert_called_once()
+
+    orchestrator.dependency_analyzer.analyze.assert_called_once()
+
+
+def test_structure_skipped_after_framework_failure(
+    orchestrator,
+    context
+):
+
+    orchestrator.framework_analyzer.analyze.side_effect = (
+        RuntimeError("Framework failure")
+    )
+
+    result = orchestrator.analyze(context)
+
+    assert result.structure.status == AnalysisStatus.SKIPPED
+
+    orchestrator.structure_analyzer.analyze.assert_not_called()
+
+
+def test_dependency_failure_fallback(
+    orchestrator,
+    context
+):
+
+    orchestrator.dependency_analyzer.analyze.side_effect = (
+        RuntimeError("Dependency failure")
+    )
+
+    result = orchestrator.analyze(context)
+
+    assert result.dependency.status == AnalysisStatus.FAILED
+
+    assert result.framework.status == AnalysisStatus.SUCCESS
+
+    assert result.structure.status == AnalysisStatus.SKIPPED
+
+    orchestrator.framework_analyzer.analyze.assert_called_once_with(
+        context
+    )
