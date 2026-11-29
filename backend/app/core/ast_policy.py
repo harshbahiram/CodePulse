@@ -1,0 +1,13 @@
+MAX_SOURCE_BYTES = 256 * 1024
+
+MAX_AST_NODES = 50000
+
+MAX_AST_DEPTH = 200
+
+MAX_PARSED_FILES = 500
+
+
+PYTHON_EXTENSIONS = frozenset({
+    ".py",
+    ".pyi"
+})

@@ -24,7 +24,13 @@ from app.schemas.repository_file import (
 from app.services.repository_service import RepositoryService
 from app.services.repository_tree_service import RepositoryTreeService
 from app.services.file_filter_service import FileFilterService
+from app.services.intelligence_service import (
+    RepositoryIntelligenceService
+)
 
+from app.schemas.intelligence_report import (
+    RepositoryIntelligenceReport
+)
 
 router = APIRouter(
     prefix="/repositories",
@@ -143,4 +149,27 @@ def get_repository_files(
         commit_sha=tree.commit_sha,
         tree_sha=tree.tree_sha,
         files=filtered
+    )
+
+
+@router.post(
+    "/intelligence",
+    response_model=RepositoryIntelligenceReport,
+    summary="Analyze repository intelligence"
+)
+def analyze_repository_intelligence(
+    request: RepositoryRequest,
+    github_client: GitHubDependency
+):
+
+    service = RepositoryIntelligenceService(
+        github_client
+    )
+
+    return service.analyze_repository(
+        repository_url=str(
+            request.repository_url
+        ),
+
+        branch=request.branch
     )

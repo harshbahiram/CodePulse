@@ -36,6 +36,11 @@ from app.schemas.framework import (
     FrameworkAnalysisResult
 )
 
+from app.schemas.dependency import (
+    DependencyAnalysisResult,
+    DependencyEcosystem
+)
+
 
 class FrameworkAnalyzer(
     BaseAnalyzer[FrameworkAnalysisResult]
@@ -444,12 +449,31 @@ class FrameworkAnalyzer(
 
     def analyze(
         self,
-        context: RepositoryContext
+        context: RepositoryContext,
+        *,
+        dependency_result: DependencyAnalysisResult | None = None
     ) -> FrameworkAnalysisResult:
 
         detections = defaultdict(list)
-
         warnings = []
+
+        if dependency_result is not None:
+
+            self._detect_declared_frameworks(
+                dependency_result,
+                detections
+            )
+
+            if dependency_result.status != AnalysisStatus.SUCCESS:
+                warnings.append(
+                    AnalysisWarning(
+                        code="INCOMPLETE_FRAMEWORK_DEPENDENCIES",
+                        message=(
+                            "Framework detection used an "
+                            "incomplete dependency analysis result"
+                        )
+                    )
+                )
 
         analyzed_content_files = 0
 
@@ -486,6 +510,13 @@ class FrameworkAnalyzer(
                     entry.path,
                     f"Configuration file: {filename}"
                 )
+
+            if (
+                dependency_result is not None
+                and path.suffix.lower() not in {".py", ".pyi"}
+                and filename != "pom.xml"
+            ):
+                continue
 
             if not self._is_content_candidate(path):
                 continue
@@ -616,3 +647,54 @@ class FrameworkAnalyzer(
             missing_content_files=missing_content_files,
             tree_truncated=context.tree.truncated
         )
+
+    def _detect_declared_frameworks(
+        self,
+        dependency_result: DependencyAnalysisResult,
+        detections
+    ):
+
+        for dependency in dependency_result.dependencies:
+
+            framework = None
+
+            if dependency.ecosystem == DependencyEcosystem.PYPI:
+
+                package = self._normalize_package(
+                    dependency.name
+                )
+
+                framework = PYTHON_FRAMEWORKS.get(
+                    package
+                )
+
+            elif dependency.ecosystem == DependencyEcosystem.NPM:
+
+                framework = JAVASCRIPT_FRAMEWORKS.get(
+                    dependency.name
+                )
+
+            elif dependency.ecosystem == DependencyEcosystem.MAVEN:
+
+                group, _, artifact = (
+                    dependency.name.partition(":")
+                )
+
+                if (
+                    group == "org.springframework.boot"
+                    and artifact.startswith("spring-boot")
+                ):
+
+                    framework = SPRING_BOOT_FRAMEWORK
+
+            if framework is None:
+
+                continue
+
+            self._add_evidence(
+                detections,
+                framework,
+                EvidenceType.DEPENDENCY,
+                dependency.manifest_path,
+                f"Declared dependency: {dependency.name}"
+            )

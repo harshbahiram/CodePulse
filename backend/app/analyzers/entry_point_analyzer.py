@@ -883,3 +883,4 @@ class EntryPointAnalyzer(
             tree_truncated=context.tree.truncated,
             results_truncated=results_truncated
         )
+

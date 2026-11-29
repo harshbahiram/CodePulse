@@ -309,3 +309,12 @@ class RepositoryService:
             raise InvalidRepositoryDataError(
                 "Repository snapshot validation failed"
             ) from exc
+
+    def get_repository_languages(
+        self,
+        metadata: RepositoryMetadata
+    ) -> RepositoryLanguages:
+
+        return self._get_repository_languages(
+            metadata
+        )
