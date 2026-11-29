@@ -793,3 +793,4 @@ class StructureAnalyzer(
             has_infrastructure=has_infrastructure,
             tree_truncated=context.tree.truncated
         )
+
