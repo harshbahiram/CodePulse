@@ -40,6 +40,9 @@ from app.core.quality_policy import (
     MAX_QUALITY_ANALYZED_FILES
 )
 
+from app.rules.quality.default_registry import (
+    create_default_quality_registry
+)
 
 class CodeQualityAnalyzer(
     BaseAnalyzer[CodeQualityAnalysisResult]
@@ -54,7 +57,7 @@ class CodeQualityAnalyzer(
         self.registry = (
             registry
             if registry is not None
-            else RuleRegistry()
+            else create_default_quality_registry()
         )
 
         self.configuration = (
@@ -319,3 +322,4 @@ class CodeQualityAnalyzer(
             ast_report,
             parsed_files
         )
+

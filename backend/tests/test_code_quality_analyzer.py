@@ -114,9 +114,11 @@ def test_successful_analysis(context):
 
 def test_empty_registry(context):
 
-    result = CodeQualityAnalyzer().analyze(
-        context
+    analyzer = CodeQualityAnalyzer(
+        registry=RuleRegistry()
     )
+
+    result = analyzer.analyze(context)
 
     assert result.status == AnalysisStatus.SKIPPED
 
@@ -284,3 +286,50 @@ def test_report_serialization(context):
     assert len(data["findings"]) == 2
 
     assert len(data["rule_results"]) == 1
+
+def test_default_production_registry(context):
+
+    analyzer = CodeQualityAnalyzer()
+
+    result = analyzer.analyze(context)
+
+    assert result.statistics.total_rules == 2
+
+    assert result.statistics.successful_rules == 2
+
+    assert result.status == AnalysisStatus.SUCCESS
+
+
+def test_default_analyzer_detects_complexity():
+
+    lines = ["def process():"]
+
+    for index in range(12):
+
+        indent = "    " * (index + 1)
+
+        lines.append(
+            f"{indent}if condition_{index}:"
+        )
+
+    lines.append("    " * 13 + "pass")
+
+    context = make_context({
+        "app/main.py": "\n".join(lines)
+    })
+
+    result = CodeQualityAnalyzer().analyze(
+        context
+    )
+
+    assert result.statistics.total_findings == 2
+
+    assert result.statistics.affected_files == 1
+
+    assert {
+        finding.rule_id
+        for finding in result.findings
+    } == {
+        "CQ-001",
+        "CQ-002"
+    }
