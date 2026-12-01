@@ -1,0 +1,54 @@
+# Complexity thresholds
+
+MAX_CYCLOMATIC_COMPLEXITY = 10
+
+MAX_COGNITIVE_COMPLEXITY = 15
+
+
+# Function thresholds
+
+MAX_FUNCTION_LINES = 50
+
+MAX_FUNCTION_PARAMETERS = 5
+
+MAX_NESTING_DEPTH = 4
+
+MAX_RETURN_STATEMENTS = 5
+
+
+# Class thresholds
+
+MAX_CLASS_LINES = 300
+
+MAX_CLASS_METHODS = 20
+
+
+# Duplication thresholds
+
+MIN_DUPLICATE_BLOCK_LINES = 6
+
+
+# Resource limits
+
+MAX_FINDINGS_PER_FILE = 100
+
+MAX_FINDINGS_PER_RULE = 500
+
+MAX_TOTAL_FINDINGS = 5000
+
+MAX_QUALITY_ANALYZED_FILES = 500
+
+MAX_RULE_WARNINGS = 200
+
+
+# Supported languages
+
+QUALITY_SUPPORTED_EXTENSIONS = frozenset({
+    ".py",
+    ".pyi"
+})
+
+
+# Report version
+
+QUALITY_REPORT_VERSION = "1.0.0"

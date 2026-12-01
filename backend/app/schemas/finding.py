@@ -1,0 +1,212 @@
+import hashlib
+import json
+
+from enum import Enum
+
+from pydantic import (
+    BaseModel,
+    Field,
+    field_validator,
+    model_validator
+)
+
+
+class FindingSeverity(str, Enum):
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    INFO = "info"
+
+
+class FindingConfidence(str, Enum):
+
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class FindingCategory(str, Enum):
+
+    CODE_QUALITY = "code_quality"
+    SECURITY = "security"
+    ARCHITECTURE = "architecture"
+    PERFORMANCE = "performance"
+    DEPENDENCY = "dependency"
+    INFRASTRUCTURE = "infrastructure"
+
+
+class FindingType(str, Enum):
+
+    COMPLEXITY = "complexity"
+    MAINTAINABILITY = "maintainability"
+    DUPLICATION = "duplication"
+    DEAD_CODE = "dead_code"
+    UNUSED_IMPORT = "unused_import"
+    CODE_SMELL = "code_smell"
+    ERROR_HANDLING = "error_handling"
+    POTENTIAL_BUG = "potential_bug"
+    DOCUMENTATION = "documentation"
+    STYLE = "style"
+    OTHER = "other"
+
+class FindingLocation(BaseModel):
+
+    file_path: str = Field(
+        min_length=1,
+        max_length=4096
+    )
+
+    start_line: int = Field(ge=1)
+
+    end_line: int | None = Field(
+        default=None,
+        ge=1
+    )
+
+    start_column: int | None = Field(
+        default=None,
+        ge=0
+    )
+
+    end_column: int | None = Field(
+        default=None,
+        ge=0
+    )
+
+    symbol: str | None = Field(
+        default=None,
+        max_length=500
+    )
+
+    @field_validator("file_path")
+    @classmethod
+    def validate_file_path(cls, value):
+
+        if (
+            "\\" in value
+            or "\x00" in value
+            or ":" in value
+            or any(
+                part in {"", ".", ".."}
+                for part in value.split("/")
+            )
+        ):
+
+            raise ValueError(
+                "Invalid repository-relative file path"
+            )
+
+        return value
+
+    @model_validator(mode="after")
+    def validate_location(self):
+
+        if (
+            self.end_line is not None
+            and self.end_line < self.start_line
+        ):
+
+            raise ValueError(
+                "End line cannot precede start line"
+            )
+
+        if (
+            self.end_line in {None, self.start_line}
+            and self.start_column is not None
+            and self.end_column is not None
+            and self.end_column < self.start_column
+        ):
+
+            raise ValueError(
+                "End column cannot precede start column"
+            )
+
+        return self 
+
+class FindingEvidence(BaseModel):
+
+    description: str = Field(
+        min_length=1,
+        max_length=1000
+    )
+
+    metric_name: str | None = Field(
+        default=None,
+        max_length=100
+    )
+
+    observed_value: int | float | None = None
+
+    threshold_value: int | float | None = None
+
+class Finding(BaseModel):
+
+    rule_id: str = Field(
+        pattern=r"^[A-Z][A-Z0-9]*-[0-9]{3,}$",
+        max_length=50
+    )
+
+    rule_version: str = Field(
+        default="1.0.0",
+        max_length=30
+    )
+
+    title: str = Field(
+        min_length=1,
+        max_length=200
+    )
+
+    description: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+
+    category: FindingCategory
+
+    finding_type: FindingType
+
+    severity: FindingSeverity
+
+    confidence: FindingConfidence
+
+    location: FindingLocation
+
+    evidence: list[FindingEvidence] = Field(
+        default_factory=list,
+        max_length=20
+    )
+
+    recommendation: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+
+    fingerprint: str = Field(
+        default="",
+        max_length=64
+    )
+
+    @model_validator(mode="after")
+    def generate_fingerprint(self):
+
+        identity = {
+            "rule_id": self.rule_id,
+            "file_path": self.location.file_path,
+            "symbol": self.location.symbol,
+            "start_line": self.location.start_line,
+            "start_column": self.location.start_column
+        }
+
+        payload = json.dumps(
+            identity,
+            sort_keys=True,
+            separators=(",", ":")
+        )
+
+        self.fingerprint = hashlib.sha256(
+            payload.encode("utf-8")
+        ).hexdigest()
+
+        return self
