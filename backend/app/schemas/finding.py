@@ -173,6 +173,11 @@ class Finding(BaseModel):
 
     location: FindingLocation
 
+    related_locations: list[FindingLocation] = Field(
+        default_factory=list,
+        max_length=100
+    )
+
     evidence: list[FindingEvidence] = Field(
         default_factory=list,
         max_length=20

@@ -30,6 +30,10 @@ from test_rule_engine import (
     FailingRule
 )
 
+from app.schemas.rule_config import (
+    RuleConfiguration
+)
+
 
 def make_context(files, truncated=False):
 
@@ -357,9 +361,14 @@ def test_default_analyzer_detects_size():
         "app/main.py": source
     })
 
-    result = CodeQualityAnalyzer().analyze(
-        context
-    )
+    result = CodeQualityAnalyzer(
+        configuration=RuleConfiguration(
+            enabled_rules={
+                "CQ-003",
+                "CQ-004"
+            }
+        )
+    ).analyze(context)
 
     assert result.statistics.total_findings == 2
 

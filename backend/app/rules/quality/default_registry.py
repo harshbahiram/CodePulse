@@ -11,6 +11,7 @@ from app.rules.quality.size_rules import (
     ClassLengthRule,
     ClassMethodCountRule
 )
+from app.rules.quality.duplication_rule import CodeDuplicationRule
 
 
 def create_default_quality_registry() -> RuleRegistry:
@@ -39,6 +40,10 @@ def create_default_quality_registry() -> RuleRegistry:
 
     registry.register(
         ClassMethodCountRule()
+    )
+
+    registry.register(
+        CodeDuplicationRule()
     )
 
     return registry

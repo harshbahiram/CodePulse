@@ -35,6 +35,14 @@ from app.core.quality_policy import (
     MAX_RULE_WARNINGS
 )
 
+from types import MappingProxyType
+
+from app.rules.repository_rule import (
+    BaseRepositoryRule,
+    RepositoryRuleContext,
+    RepositoryRuleOutput
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +77,183 @@ class RuleEngine:
             or RuleConfiguration()
         )
 
+    def _execute_repository_rule(
+        self,
+        rule,
+        parsed_files,
+        collector
+    ):
+
+        started_at = perf_counter()
+
+        metadata = rule.metadata
+
+        warnings = []
+
+        accepted_findings = 0
+
+        findings_truncated = False
+
+        analyzed_paths = set()
+
+        failed_files = 0
+
+        status = RuleExecutionStatus.SKIPPED
+
+        if parsed_files:
+
+            try:
+
+                context = RepositoryRuleContext(
+                    parsed_files=MappingProxyType(
+                        parsed_files
+                    )
+                )
+
+                output = rule.analyze(context)
+
+                if not isinstance(
+                    output,
+                    RepositoryRuleOutput
+                ):
+
+                    raise TypeError(
+                        "Invalid repository rule output"
+                    )
+
+                if not isinstance(
+                    output.findings,
+                    list
+                ):
+
+                    raise TypeError(
+                        "Expected a finding list"
+                    )
+
+                for finding in output.findings:
+
+                    if not isinstance(
+                        finding,
+                        Finding
+                    ):
+
+                        raise TypeError(
+                            "Invalid finding type"
+                        )
+
+                    if (
+                        finding.rule_id
+                        != metadata.rule_id
+                    ):
+
+                        raise ValueError(
+                            "Finding rule ID mismatch"
+                        )
+
+                    locations = [
+                        finding.location,
+                        *finding.related_locations
+                    ]
+
+                    for location in locations:
+
+                        if (
+                            location.file_path
+                            not in parsed_files
+                        ):
+
+                            raise ValueError(
+                                "Unknown finding location"
+                            )
+
+                findings_truncated = (
+                    output.truncated
+                )
+
+                for finding in output.findings:
+
+                    collection_status = (
+                        collector.add(finding)
+                    )
+
+                    if (
+                        collection_status
+                        == CollectionStatus.ACCEPTED
+                    ):
+
+                        accepted_findings += 1
+
+                    elif (
+                        collection_status
+                        == CollectionStatus.LIMIT_REACHED
+                    ):
+
+                        findings_truncated = True
+
+                analyzed_paths.update(
+                    parsed_files.keys()
+                )
+
+                status = (
+                    RuleExecutionStatus.PARTIAL
+                    if findings_truncated
+                    else RuleExecutionStatus.SUCCESS
+                )
+
+            except Exception as exc:
+
+                logger.error(
+                    "Repository rule %s failed: %s",
+                    metadata.rule_id,
+                    type(exc).__name__
+                )
+
+                status = RuleExecutionStatus.FAILED
+
+                failed_files = len(parsed_files)
+
+                warnings.append(
+                    AnalysisWarning(
+                        code="REPOSITORY_RULE_FAILED",
+
+                        message=(
+                            f"Repository rule "
+                            f"{metadata.rule_id} failed"
+                        )
+                    )
+                )
+
+        duration_ms = round(
+            (perf_counter() - started_at) * 1000,
+            2
+        )
+
+        result = RuleExecutionResult(
+            rule_id=metadata.rule_id,
+
+            rule_name=metadata.name,
+
+            status=status,
+
+            analyzed_files=len(analyzed_paths),
+
+            failed_files=failed_files,
+
+            total_findings=accepted_findings,
+
+            duration_ms=duration_ms,
+
+            findings_truncated=findings_truncated,
+
+            error_message=(
+                "Repository rule execution failed"
+                if status == RuleExecutionStatus.FAILED
+                else None
+            )
+        )
+
+        return result, warnings, analyzed_paths
+
     def execute(
         self,
         parsed_files: dict[str, ParsedPythonFile]
@@ -83,6 +268,8 @@ class RuleEngine:
         warnings_truncated = False
 
         analyzed_paths = set()
+
+        repository_findings_truncated = False
 
         enabled_ids = {
             rule.metadata.rule_id
@@ -108,6 +295,48 @@ class RuleEngine:
                         duration_ms=0
                     )
                 )
+
+                continue
+
+            if isinstance(
+                rule,
+                BaseRepositoryRule
+            ):
+
+                (
+                    repository_result,
+                    repository_warnings,
+                    repository_paths
+                ) = self._execute_repository_rule(
+                    rule,
+                    parsed_files,
+                    collector
+                )
+
+                rule_results.append(
+                    repository_result
+                )
+
+                analyzed_paths.update(
+                    repository_paths
+                )
+
+                if (
+                    repository_result
+                    .findings_truncated
+                ):
+
+                    repository_findings_truncated = True
+
+                for warning in repository_warnings:
+
+                    if len(warnings) < MAX_RULE_WARNINGS:
+
+                        warnings.append(warning)
+
+                    else:
+
+                        warnings_truncated = True
 
                 continue
 
@@ -262,7 +491,7 @@ class RuleEngine:
 
             warnings=warnings,
 
-            findings_truncated=collector.truncated,
+            findings_truncated=(collector.truncated or repository_findings_truncated),
 
             warnings_truncated=warnings_truncated,
 

@@ -98,8 +98,9 @@ class CodeQualityAnalyzer(
         )
 
         affected_files = {
-            finding.location.file_path
+            location.file_path
             for finding in findings
+            for location in [finding.location, *finding.related_locations]
         }
 
         total_candidates = (
