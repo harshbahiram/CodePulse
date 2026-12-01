@@ -282,15 +282,12 @@ def test_default_registry():
 
     registry = create_default_quality_registry()
 
-    assert registry.total_rules == 2
-
-    assert [
+    rule_ids = {
         rule.metadata.rule_id
         for rule in registry.get_all_rules()
-    ] == [
-        "CQ-001",
-        "CQ-002"
-    ]
+        }
+
+    assert { "CQ-001", "CQ-002" } <= rule_ids
 
 
 def test_production_rule_engine():

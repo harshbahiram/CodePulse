@@ -293,9 +293,19 @@ def test_default_production_registry(context):
 
     result = analyzer.analyze(context)
 
-    assert result.statistics.total_rules == 2
+    expected_rules = (
+        analyzer.registry.total_rules
+    )
 
-    assert result.statistics.successful_rules == 2
+    assert expected_rules >= 6
+
+    assert result.statistics.total_rules == (
+        expected_rules
+    )
+
+    assert result.statistics.successful_rules == (
+        expected_rules
+    )
 
     assert result.status == AnalysisStatus.SUCCESS
 
@@ -332,4 +342,31 @@ def test_default_analyzer_detects_complexity():
     } == {
         "CQ-001",
         "CQ-002"
+    }
+
+def test_default_analyzer_detects_size():
+
+    source = (
+        "def process(a, b, c, d, e, f):\n"
+        + "\n".join(
+            ["    pass"] * 60
+        )
+    )
+
+    context = make_context({
+        "app/main.py": source
+    })
+
+    result = CodeQualityAnalyzer().analyze(
+        context
+    )
+
+    assert result.statistics.total_findings == 2
+
+    assert {
+        finding.rule_id
+        for finding in result.findings
+    } == {
+        "CQ-003",
+        "CQ-004"
     }
