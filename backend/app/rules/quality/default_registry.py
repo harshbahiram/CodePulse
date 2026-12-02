@@ -27,6 +27,12 @@ from app.rules.quality.code_smell_rules import (
     ExcessiveReturnRule
 )
 
+from app.rules.quality.exception_rules import (
+    BareExceptRule,
+    BroadExceptionRule,
+    SilentExceptionRule
+)
+
 def create_default_quality_registry() -> RuleRegistry:
 
     registry = RuleRegistry()
@@ -77,6 +83,18 @@ def create_default_quality_registry() -> RuleRegistry:
 
     registry.register(
         ExcessiveReturnRule()
+    )
+
+    registry.register(
+        BareExceptRule()
+    )
+
+    registry.register(
+        BroadExceptionRule()
+    )
+
+    registry.register(
+        SilentExceptionRule()
     )
 
     return registry
