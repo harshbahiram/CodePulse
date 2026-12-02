@@ -32,6 +32,15 @@ from app.schemas.intelligence_report import (
     RepositoryIntelligenceReport
 )
 
+from app.schemas.quality_report import (
+    RepositoryQualityRequest,
+    RepositoryQualityReport
+)
+
+from app.services.repository_quality_service import (
+    RepositoryQualityService
+)
+
 router = APIRouter(
     prefix="/repositories",
     tags=["Repositories"]
@@ -163,6 +172,39 @@ def analyze_repository_intelligence(
 ):
 
     service = RepositoryIntelligenceService(
+        github_client
+    )
+
+    return service.analyze_repository(
+        repository_url=str(
+            request.repository_url
+        ),
+
+        branch=request.branch
+    )
+
+@router.post(
+    "/quality",
+
+    response_model=RepositoryQualityReport,
+
+    summary="Analyze repository code quality",
+
+    description=(
+        "Analyze a public GitHub repository using "
+        "static Python analysis rules, repository "
+        "metrics and quality scoring."
+    )
+)
+def analyze_repository_quality(
+    request: RepositoryQualityRequest,
+
+    github_client: GitHubClient = Depends(
+        get_github_client
+    )
+) -> RepositoryQualityReport:
+
+    service = RepositoryQualityService(
         github_client
     )
 

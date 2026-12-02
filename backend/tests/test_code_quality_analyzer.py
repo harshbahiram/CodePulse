@@ -25,6 +25,19 @@ from app.schemas.repository_file import (
     RepositoryFileContent
 )
 
+from app.schemas.repository import (
+    RepositorySnapshot
+)
+
+from app.schemas.repository_tree import (
+    RepositoryTreeResponse,
+    RepositoryTreeStatistics
+)
+
+from app.schemas.repository_file import (
+    FileFilterResult
+)
+
 from test_rule_engine import (
     FindingRule,
     FailingRule
@@ -38,14 +51,8 @@ from app.schemas.rule_config import (
 def make_context(files, truncated=False):
 
     context = Mock(spec=RepositoryContext)
-
-    context.tree = Mock()
-
-    context.tree.entries = []
-
-    context.tree.truncated = truncated
-
     context.file_contents = {}
+    entries = []
 
     for path, source in files.items():
 
@@ -55,15 +62,14 @@ def make_context(files, truncated=False):
             else 100
         )
 
-        context.tree.entries.append(
-            RepositoryTreeEntry(
-                path=path,
-                mode="100644",
-                type="blob",
-                sha="a" * 40,
-                size=size
-            )
+        entry = RepositoryTreeEntry(
+            path=path,
+            mode="100644",
+            type="blob",
+            sha="a" * 40,
+            size=size
         )
+        entries.append(entry)
 
         if source is not None:
 
@@ -76,6 +82,81 @@ def make_context(files, truncated=False):
                     content=source
                 )
             )
+
+    commit_sha = "b" * 40
+    tree_sha = "c" * 40
+
+    context.snapshot = RepositorySnapshot(
+        repository={
+            "id": 123,
+            "name": "project",
+            "full_name": "example/project",
+            "description": "Test repository",
+            "owner": {
+                "login": "example",
+                "avatar_url": "https://github.com/example.png",
+                "html_url": "https://github.com/example",
+                "type": "User"
+            },
+            "html_url": "https://github.com/example/project",
+            "clone_url": "https://github.com/example/project.git",
+            "private": False,
+            "fork": False,
+            "archived": False,
+            "default_branch": "main",
+            "language": "Python",
+            "size": 100,
+            "stargazers_count": 0,
+            "forks_count": 0,
+            "open_issues_count": 0,
+            "created_at": "2025-01-01T10:00:00Z",
+            "updated_at": "2025-01-01T10:00:00Z"
+        },
+        branch={
+            "name": "main",
+            "commit_sha": commit_sha,
+            "protected": False
+        },
+        commit={
+            "sha": commit_sha,
+            "tree_sha": tree_sha,
+            "message": "Test commit",
+            "html_url": "https://github.com/example/project/commit/" + commit_sha
+        }
+    )
+
+    context.tree = RepositoryTreeResponse(
+        repository_full_name="example/project",
+        branch="main",
+        commit_sha=commit_sha,
+        tree_sha=tree_sha,
+        entries=entries,
+        statistics=RepositoryTreeStatistics(
+            total_entries=len(entries),
+            total_files=len(entries),
+            total_directories=0,
+            total_symlinks=0,
+            total_submodules=0,
+            total_file_bytes=sum(
+                entry.size or 0
+                for entry in entries
+            )
+        ),
+        truncated=truncated
+    )
+
+    context.filtered_files = FileFilterResult(
+        selected_files=entries,
+        skipped_files=[],
+        total_selected=len(entries),
+        total_skipped=0,
+        total_selected_bytes=sum(
+            entry.size or 0
+            for entry in entries
+        ),
+        tree_truncated=truncated
+    )
+    context.languages = None
 
     return context
 
