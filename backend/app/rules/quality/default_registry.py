@@ -21,6 +21,12 @@ from app.rules.quality.dead_code_rule import (
     DeadCodeRule
 )
 
+from app.rules.quality.code_smell_rules import (
+    ExcessiveNestingRule,
+    MutableDefaultArgumentRule,
+    ExcessiveReturnRule
+)
+
 def create_default_quality_registry() -> RuleRegistry:
 
     registry = RuleRegistry()
@@ -59,6 +65,18 @@ def create_default_quality_registry() -> RuleRegistry:
 
     registry.register(
         DeadCodeRule()
+    )
+
+    registry.register(
+        ExcessiveNestingRule()
+    )
+
+    registry.register(
+        MutableDefaultArgumentRule()
+    )
+
+    registry.register(
+        ExcessiveReturnRule()
     )
 
     return registry

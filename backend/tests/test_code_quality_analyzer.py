@@ -332,7 +332,14 @@ def test_default_analyzer_detects_complexity():
         "app/main.py": "\n".join(lines)
     })
 
-    result = CodeQualityAnalyzer().analyze(
+    result = CodeQualityAnalyzer(
+        configuration=RuleConfiguration(
+            enabled_rules={
+                "CQ-001",
+                "CQ-002"
+            }
+        )
+    ).analyze(
         context
     )
 
