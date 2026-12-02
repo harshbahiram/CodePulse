@@ -13,6 +13,13 @@ from app.rules.quality.size_rules import (
 )
 from app.rules.quality.duplication_rule import CodeDuplicationRule
 
+from app.rules.quality.unused_import_rule import (
+    UnusedImportRule
+)
+
+from app.rules.quality.dead_code_rule import (
+    DeadCodeRule
+)
 
 def create_default_quality_registry() -> RuleRegistry:
 
@@ -44,6 +51,14 @@ def create_default_quality_registry() -> RuleRegistry:
 
     registry.register(
         CodeDuplicationRule()
+    )
+
+    registry.register(
+        UnusedImportRule()
+    )
+
+    registry.register(
+        DeadCodeRule()
     )
 
     return registry

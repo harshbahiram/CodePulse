@@ -245,7 +245,9 @@ def test_mixed_production_rules():
         })
     )
 
-    assert len(result.rule_results) == 7
+    assert len(result.rule_results) == (
+        create_default_quality_registry().total_rules
+    )
 
     assert len(result.findings) == 1
 
