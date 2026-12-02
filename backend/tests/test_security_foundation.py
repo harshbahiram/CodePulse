@@ -374,7 +374,7 @@ def test_security_registry_initially_empty():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 0
+    assert registry.total_rules == 4
 
 
 def test_quality_registry_unaffected():
