@@ -44,6 +44,14 @@ from app.rules.quality.default_registry import (
     create_default_quality_registry
 )
 
+from app.metrics.repository_metrics import (
+    RepositoryMetricsCalculator
+)
+
+from app.metrics.quality_scoring import (
+    QualityScoringEngine
+)
+
 class CodeQualityAnalyzer(
     BaseAnalyzer[CodeQualityAnalysisResult]
 ):
@@ -66,6 +74,10 @@ class CodeQualityAnalyzer(
         )
 
         self.ast_analyzer = PythonASTAnalyzer()
+
+        self.metrics_calculator = RepositoryMetricsCalculator()
+
+        self.scoring_engine = QualityScoringEngine()
 
     @property
     def name(self) -> str:
@@ -229,6 +241,60 @@ class CodeQualityAnalyzer(
             selected_files
         )
 
+        repository_metrics = None
+
+        quality_assessment = None
+
+        try:
+
+            analyzed_files = {
+                path: parsed_files[path]
+
+                for path in engine_result.analyzed_paths
+
+                if path in parsed_files
+            }
+
+            repository_metrics = (
+                self.metrics_calculator.calculate(
+                    analyzed_files
+                )
+            )
+
+            quality_assessment = (
+                self.scoring_engine.calculate(
+                    metrics=repository_metrics,
+
+                    findings=engine_result.findings,
+
+                    rule_results=engine_result.rule_results,
+
+                    candidate_files=(
+                        ast_report.statistics
+                        .total_python_files
+                    ),
+
+                    tree_truncated=ast_report.tree_truncated,
+
+                    findings_truncated=(
+                        engine_result.findings_truncated
+                    )
+                )
+            )
+
+        except Exception:
+
+            warnings.append(
+                AnalysisWarning(
+                    code="QUALITY_METRICS_FAILED",
+
+                    message=(
+                        "Repository quality metrics "
+                        "or scoring could not be calculated"
+                    )
+                )
+            )
+
         warnings.extend(
             engine_result.warnings
         )
@@ -296,6 +362,10 @@ class CodeQualityAnalyzer(
             findings=engine_result.findings,
 
             rule_results=engine_result.rule_results,
+
+            metrics=repository_metrics,
+
+            quality_assessment=quality_assessment,
 
             statistics=statistics,
 

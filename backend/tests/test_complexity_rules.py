@@ -22,6 +22,9 @@ from app.schemas.finding import (
     FindingType
 )
 
+from app.schemas.rule_config import (
+    RuleConfiguration
+)
 
 def make_context(source):
 
@@ -297,7 +300,13 @@ def test_production_rule_engine():
     )
 
     engine = RuleEngine(
-        create_default_quality_registry()
+        create_default_quality_registry(),
+        RuleConfiguration(
+            enabled_rules={
+                "CQ-001",
+                "CQ-002"
+            }
+        )
     )
 
     result = engine.execute({
