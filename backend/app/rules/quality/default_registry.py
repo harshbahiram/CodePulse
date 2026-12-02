@@ -5,6 +5,14 @@ from app.rules.quality.complexity_rules import (
     CognitiveComplexityRule
 )
 
+from app.rules.quality.size_rules import (
+    FunctionLengthRule,
+    FunctionParameterRule,
+    ClassLengthRule,
+    ClassMethodCountRule
+)
+from app.rules.quality.duplication_rule import CodeDuplicationRule
+
 
 def create_default_quality_registry() -> RuleRegistry:
 
@@ -18,5 +26,24 @@ def create_default_quality_registry() -> RuleRegistry:
         CognitiveComplexityRule()
     )
 
-    return registry
+    registry.register(
+        FunctionLengthRule()
+    )
 
+    registry.register(
+        FunctionParameterRule()
+    )
+
+    registry.register(
+        ClassLengthRule()
+    )
+
+    registry.register(
+        ClassMethodCountRule()
+    )
+
+    registry.register(
+        CodeDuplicationRule()
+    )
+
+    return registry

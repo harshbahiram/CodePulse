@@ -4,22 +4,26 @@ from app.schemas.rule_config import (
     RuleConfiguration
 )
 
+from app.rules.repository_rule import (
+    BaseRepositoryRule
+)
+
 
 class RuleRegistry:
 
     def __init__(self):
 
-        self._rules: dict[str, BaseRule] = {}
+        self._rules: dict[str, BaseRule | BaseRepositoryRule] = {}
 
     def register(
         self,
-        rule: BaseRule
+        rule: BaseRule | BaseRepositoryRule
     ) -> None:
 
-        if not isinstance(rule, BaseRule):
+        if not isinstance(rule, (BaseRule, BaseRepositoryRule)):
 
             raise TypeError(
-                "Rule must inherit from BaseRule"
+                "Invalid rule implementation"
             )
 
         rule_id = rule.metadata.rule_id
@@ -46,13 +50,13 @@ class RuleRegistry:
     def get_rule(
         self,
         rule_id: str
-    ) -> BaseRule:
+    ) -> BaseRule | BaseRepositoryRule:
 
         return self._rules[rule_id]
 
     def get_all_rules(
         self
-    ) -> list[BaseRule]:
+    ) -> list[BaseRule | BaseRepositoryRule]:
 
         return [
             self._rules[rule_id]
