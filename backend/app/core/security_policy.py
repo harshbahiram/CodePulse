@@ -83,3 +83,38 @@ CUSTOM_SECURITY_RULE_PREFIX = "SEC"
 BANDIT_RULE_PREFIX = "BANDIT"
 
 DEPENDENCY_RULE_PREFIX = "DEP"
+
+# Secret scanner limits
+
+MAX_SECRET_FINDINGS_PER_FILE = 100
+
+MAX_SECRET_FINDINGS = 2000
+
+MAX_SECRET_SCAN_FILES = 500
+
+MAX_SECRET_SCAN_BYTES = 5 * 1024 * 1024
+
+MIN_GENERIC_SECRET_ENTROPY = 3.0
+
+HIGH_SECRET_ENTROPY = 4.0
+
+
+# Common non-production placeholder values
+
+SECRET_PLACEHOLDERS = frozenset({
+    "password",
+    "your_password",
+    "your_api_key",
+    "your_token",
+    "your_secret",
+    "changeme",
+    "change_me",
+    "replace_me",
+    "placeholder",
+    "example",
+    "dummy",
+    "none",
+    "null",
+    "undefined",
+    "redacted"
+})
