@@ -14,6 +14,11 @@ from app.schemas.finding import (
     Finding
 )
 
+from app.schemas.quality_metrics import (
+    RepositoryQualityMetrics,
+    QualityAssessment
+)
+
 
 class RuleExecutionStatus(str, Enum):
 
@@ -187,6 +192,10 @@ class CodeQualityAnalysisResult(AnalyzerResult):
         default=0,
         ge=0
     )
+
+    metrics: RepositoryQualityMetrics | None = None
+
+    quality_assessment: QualityAssessment | None = None
 
     @model_validator(mode="after")
     def validate_report(self):

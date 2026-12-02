@@ -386,3 +386,26 @@ def test_default_analyzer_detects_size():
         "CQ-003",
         "CQ-004"
     }
+
+def test_default_analyzer_quality_assessment():
+
+    context = make_context({
+        "main.py": (
+            "def add(a, b):\n"
+            "    return a + b"
+        )
+    })
+
+    result = CodeQualityAnalyzer().analyze(
+        context
+    )
+
+    assert result.metrics is not None
+
+    assert result.metrics.total_functions == 1
+
+    assert result.quality_assessment is not None
+
+    assert result.quality_assessment.score == 100
+
+    assert result.quality_assessment.grade.value == "A"
