@@ -281,18 +281,20 @@ def test_security_registry():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 4
-
-    assert {
+    identifiers = {
         rule.metadata.rule_id
 
         for rule in registry.get_all_rules()
-    } == {
+    }
+
+    assert registry.total_rules == 8
+
+    assert {
         "SEC-008",
         "SEC-009",
         "SEC-010",
         "SEC-011"
-    }
+    }.issubset(identifiers)
 
 
 def test_all_dangerous_function_rules():

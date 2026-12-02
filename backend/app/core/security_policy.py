@@ -118,3 +118,41 @@ SECRET_PLACEHOLDERS = frozenset({
     "undefined",
     "redacted"
 })
+
+# SQL analysis policy
+
+MAX_ASSIGNMENT_RESOLUTION_DEPTH = 10
+
+MAX_SQL_EXPRESSION_NODES = 2000
+
+SQL_EXECUTION_METHODS = frozenset({
+    "execute",
+    "executemany",
+    "executescript",
+    "exec_driver_sql"
+})
+
+SQL_RECEIVER_NAMES = frozenset({
+    "cursor",
+    "cur",
+    "connection",
+    "conn",
+    "db",
+    "database",
+    "session",
+    "engine"
+})
+
+SQL_STATEMENT_KEYWORDS = frozenset({
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "CREATE",
+    "ALTER",
+    "DROP",
+    "TRUNCATE",
+    "REPLACE",
+    "WITH",
+    "MERGE"
+})
