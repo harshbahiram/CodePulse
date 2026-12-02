@@ -50,6 +50,17 @@ class FindingType(str, Enum):
     DOCUMENTATION = "documentation"
     STYLE = "style"
     OTHER = "other"
+    HARDCODED_SECRET = "hardcoded_secret"
+    SQL_INJECTION = "sql_injection"
+    COMMAND_INJECTION = "command_injection"
+    DANGEROUS_FUNCTION = "dangerous_function"
+    INSECURE_CRYPTOGRAPHY = "insecure_cryptography"
+    INSECURE_CONFIGURATION = "insecure_configuration"
+    UNSAFE_DESERIALIZATION = "unsafe_deserialization"
+    VULNERABLE_DEPENDENCY = "vulnerable_dependency"
+    PATH_TRAVERSAL = "path_traversal"
+    INSECURE_RANDOMNESS = "insecure_randomness"
+    INSECURE_TRANSPORT = "insecure_transport" 
 
 class FindingLocation(BaseModel):
 
