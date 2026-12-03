@@ -339,3 +339,29 @@ BANDIT_SUPPORTED_EXTENSIONS = frozenset({
     ".py",
     ".pyi"
 })
+
+# OSV dependency vulnerability scanning policy
+
+OSV_API_BASE_URL = "https://api.osv.dev/v1"
+
+OSV_SUPPORTED_ECOSYSTEMS = frozenset({
+    "PyPI",
+    "npm",
+    "Maven"
+})
+
+MAX_OSV_RESPONSE_BYTES = 5 * 1024 * 1024
+
+MAX_OSV_ADVISORIES = 500
+
+MAX_OSV_FINDINGS = 2000
+
+MAX_OSV_WARNINGS = 100
+
+MAX_OSV_PAGES_PER_BATCH = 10
+
+MAX_OSV_SCAN_SECONDS = 120
+
+MAX_OSV_PACKAGE_NAME_LENGTH = 250
+
+MAX_OSV_VERSION_LENGTH = 100
