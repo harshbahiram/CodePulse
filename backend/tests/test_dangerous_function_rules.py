@@ -287,7 +287,7 @@ def test_security_registry():
         for rule in registry.get_all_rules()
     }
 
-    assert registry.total_rules == 8
+    assert registry.total_rules == 23
 
     assert {
         "SEC-008",

@@ -41,6 +41,14 @@ from app.services.repository_quality_service import (
     RepositoryQualityService
 )
 
+from app.services.security_service import (
+    RepositorySecurityService,
+)
+
+from app.schemas.security_report import (
+    RepositorySecurityReport,
+)
+
 router = APIRouter(
     prefix="/repositories",
     tags=["Repositories"]
@@ -214,4 +222,28 @@ def analyze_repository_quality(
         ),
 
         branch=request.branch
+    )
+
+@router.post(
+    "/security",
+    response_model=RepositorySecurityReport,
+    summary="Analyze repository security",
+    description=(
+        "Analyze a public GitHub repository using custom "
+        "AST security rules, secret detection, Bandit, "
+        "and OSV dependency vulnerability scanning."
+    ),
+)
+def analyze_repository_security(
+    request: RepositoryRequest,
+    github_client: GitHubClient = Depends(get_github_client),
+) -> RepositorySecurityReport:
+
+    service = RepositorySecurityService(
+        github_client=github_client
+    )
+
+    return service.analyze_repository(
+        repository_url=str(request.repository_url),
+        branch=request.branch,
     )
