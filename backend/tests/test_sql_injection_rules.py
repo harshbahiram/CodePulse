@@ -188,7 +188,7 @@ def test_registry_integration():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 8
+    assert registry.total_rules == 12
 
     parsed = PythonASTParser().parse(
         "database.py",

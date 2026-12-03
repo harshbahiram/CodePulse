@@ -370,11 +370,11 @@ def test_security_rule_engine_compatibility():
     )
 
 
-def test_security_registry_initially_empty():
+# def test_security_registry_initially_empty():
 
-    registry = create_default_security_registry()
+#     registry = create_default_security_registry()
 
-    assert registry.total_rules == 8
+#     assert registry.total_rules == 12
 
 
 def test_quality_registry_unaffected():
@@ -387,4 +387,4 @@ def test_security_registry_initialized():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 8
+    assert registry.total_rules == 12

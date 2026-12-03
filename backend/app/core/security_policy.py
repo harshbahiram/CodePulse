@@ -156,3 +156,27 @@ SQL_STATEMENT_KEYWORDS = frozenset({
     "WITH",
     "MERGE"
 })
+
+# Command injection analysis policy
+
+OS_COMMAND_FUNCTIONS = frozenset({
+    "os.system",
+    "os.popen"
+})
+
+SUBPROCESS_COMMAND_FUNCTIONS = frozenset({
+    "subprocess.run",
+    "subprocess.call",
+    "subprocess.check_call",
+    "subprocess.check_output",
+    "subprocess.Popen",
+    "subprocess.getoutput",
+    "subprocess.getstatusoutput"
+})
+
+IMPLICIT_SHELL_FUNCTIONS = frozenset({
+    "os.system",
+    "os.popen",
+    "subprocess.getoutput",
+    "subprocess.getstatusoutput"
+})
