@@ -21,6 +21,14 @@ from app.rules.security.command_injection_rules import (
     UnsafeOSPopenRule
 )
 
+from app.rules.security.crypto_rules import (
+    WeakMD5Rule,
+    WeakSHA1Rule,
+    InsecureRandomnessRule,
+    WeakEncryptionAlgorithmRule,
+    InsecureECBModeRule
+)
+
 
 def create_default_security_registry() -> RuleRegistry:
 
@@ -49,5 +57,15 @@ def create_default_security_registry() -> RuleRegistry:
     registry.register(DynamicShellCommandRule())
 
     registry.register(UnsafeOSPopenRule())
+
+    registry.register(WeakMD5Rule())
+
+    registry.register(WeakSHA1Rule())
+
+    registry.register(InsecureRandomnessRule())
+
+    registry.register(WeakEncryptionAlgorithmRule())
+
+    registry.register(InsecureECBModeRule())
     
     return registry

@@ -180,3 +180,67 @@ IMPLICIT_SHELL_FUNCTIONS = frozenset({
     "subprocess.getoutput",
     "subprocess.getstatusoutput"
 })
+
+# Cryptography analysis policy
+
+WEAK_HASH_ALGORITHMS = frozenset({
+    "md5",
+    "sha1"
+})
+
+INSECURE_RANDOM_FUNCTIONS = frozenset({
+    "random.random",
+    "random.randint",
+    "random.randrange",
+    "random.choice",
+    "random.choices",
+    "random.getrandbits",
+    "random.uniform",
+    "random.randbytes",
+    "random.sample"
+})
+
+SECURITY_RANDOM_CONTEXT_WORDS = frozenset({
+    "password",
+    "passwd",
+    "token",
+    "secret",
+    "otp",
+    "nonce",
+    "salt",
+    "key",
+    "credential",
+    "session",
+    "csrf",
+    "verification"
+})
+
+WEAK_CIPHER_FUNCTIONS = frozenset({
+    "Crypto.Cipher.DES.new",
+    "Crypto.Cipher.DES3.new",
+    "Crypto.Cipher.ARC4.new",
+    "Crypto.Cipher.ARC2.new",
+
+    "Cryptodome.Cipher.DES.new",
+    "Cryptodome.Cipher.DES3.new",
+    "Cryptodome.Cipher.ARC4.new",
+    "Cryptodome.Cipher.ARC2.new",
+
+    "cryptography.hazmat.primitives.ciphers.algorithms.DES",
+    "cryptography.hazmat.primitives.ciphers.algorithms.TripleDES",
+    "cryptography.hazmat.primitives.ciphers.algorithms.ARC4",
+    "cryptography.hazmat.primitives.ciphers.algorithms.Blowfish",
+
+    "cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES",
+    "cryptography.hazmat.decrepit.ciphers.algorithms.ARC4",
+    "cryptography.hazmat.decrepit.ciphers.algorithms.Blowfish"
+})
+
+ECB_MODE_CONSTRUCTORS = frozenset({
+    "cryptography.hazmat.primitives.ciphers.modes.ECB"
+})
+
+PYCRYPTODOME_AES_FUNCTIONS = frozenset({
+    "Crypto.Cipher.AES.new",
+    "Cryptodome.Cipher.AES.new"
+})
