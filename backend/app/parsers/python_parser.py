@@ -1,4 +1,5 @@
 import ast
+import textwrap
 
 from collections import Counter
 from dataclasses import dataclass
@@ -84,7 +85,7 @@ class PythonASTParser:
         try:
 
             return ast.parse(
-                source,
+                textwrap.dedent(source),
                 filename="<repository-source>",
                 mode="exec"
             )

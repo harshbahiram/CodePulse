@@ -29,6 +29,14 @@ from app.rules.security.crypto_rules import (
     InsecureECBModeRule
 )
 
+from app.rules.security.configuration_rules import (
+    UnsafePickleRule,
+    UnsafeYAMLRule,
+    DisabledSSLVerificationRule,
+    InsecureDebugModeRule,
+    UnsafeXMLParsingRule,
+    InsecureTemporaryFileRule
+)
 
 def create_default_security_registry() -> RuleRegistry:
 
@@ -67,5 +75,17 @@ def create_default_security_registry() -> RuleRegistry:
     registry.register(WeakEncryptionAlgorithmRule())
 
     registry.register(InsecureECBModeRule())
+
+    registry.register(UnsafePickleRule())
+
+    registry.register(UnsafeYAMLRule())
+
+    registry.register(DisabledSSLVerificationRule())
+
+    registry.register(InsecureDebugModeRule())
+
+    registry.register(UnsafeXMLParsingRule())
+
+    registry.register(InsecureTemporaryFileRule())
     
     return registry

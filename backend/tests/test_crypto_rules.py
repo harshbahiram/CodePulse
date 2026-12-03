@@ -205,22 +205,22 @@ def test_registry_integration():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 17
+    assert registry.total_rules == 23
 
     source = """
-import hashlib
-import random
+        import hashlib
+        import random
 
-from Crypto.Cipher import DES, AES
+        from Crypto.Cipher import DES, AES
 
-hashlib.md5(data)
-hashlib.sha1(data)
+        hashlib.md5(data)
+        hashlib.sha1(data)
 
-otp = random.randint(100000, 999999)
+        otp = random.randint(100000, 999999)
 
-DES.new(key)
-AES.new(key, AES.MODE_ECB)
-"""
+        DES.new(key)
+        AES.new(key, AES.MODE_ECB)
+    """
 
     parsed = PythonASTParser().parse(
         "crypto.py",

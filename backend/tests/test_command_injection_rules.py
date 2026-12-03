@@ -234,7 +234,7 @@ def test_registry_integration():
 
     registry = create_default_security_registry()
 
-    assert registry.total_rules == 17
+    assert registry.total_rules == 23
 
     parsed = PythonASTParser().parse(
         "commands.py",

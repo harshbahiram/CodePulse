@@ -244,3 +244,77 @@ PYCRYPTODOME_AES_FUNCTIONS = frozenset({
     "Crypto.Cipher.AES.new",
     "Cryptodome.Cipher.AES.new"
 })
+
+# Configuration and deserialization analysis policy
+
+UNSAFE_PICKLE_FUNCTIONS = frozenset({
+    "pickle.load",
+    "pickle.loads",
+    "pickle.Unpickler",
+    "_pickle.load",
+    "_pickle.loads",
+    "_pickle.Unpickler",
+    "dill.load",
+    "dill.loads",
+    "cloudpickle.load",
+    "cloudpickle.loads"
+})
+
+UNSAFE_YAML_FUNCTIONS = frozenset({
+    "yaml.unsafe_load",
+    "yaml.unsafe_load_all"
+})
+
+CONFIGURABLE_YAML_FUNCTIONS = frozenset({
+    "yaml.load",
+    "yaml.load_all"
+})
+
+UNSAFE_YAML_LOADERS = frozenset({
+    "yaml.Loader",
+    "yaml.UnsafeLoader",
+    "yaml.CLoader",
+    "yaml.CUnsafeLoader"
+})
+
+HTTP_VERIFICATION_FUNCTIONS = frozenset({
+    "requests.get",
+    "requests.post",
+    "requests.put",
+    "requests.patch",
+    "requests.delete",
+    "requests.head",
+    "requests.options",
+    "requests.request",
+
+    "httpx.get",
+    "httpx.post",
+    "httpx.put",
+    "httpx.patch",
+    "httpx.delete",
+    "httpx.head",
+    "httpx.options",
+    "httpx.request",
+    "httpx.Client",
+    "httpx.AsyncClient"
+})
+
+UNVERIFIED_SSL_FUNCTIONS = frozenset({
+    "ssl._create_unverified_context"
+})
+
+DEBUG_CONFIGURATION_FUNCTIONS = frozenset({
+    "flask.Flask.run",
+    "fastapi.FastAPI",
+    "starlette.applications.Starlette",
+    "django.conf.settings.configure"
+})
+
+XML_PARSER_FUNCTIONS = frozenset({
+    "lxml.etree.XMLParser",
+    "lxml.etree.ETCompatXMLParser"
+})
+
+INSECURE_TEMP_FILE_FUNCTIONS = frozenset({
+    "tempfile.mktemp"
+})
