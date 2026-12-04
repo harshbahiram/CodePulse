@@ -80,6 +80,10 @@ class FindingType(str, Enum):
     EXCESSIVE_MEMORY = "excessive_memory"
     REDUNDANT_COMPUTATION = "redundant_computation"
     BLOCKING_OPERATION = "blocking_operation"
+    DATABASE_WRITE_IN_LOOP = "database_write_in_loop"
+    REPEATED_TRANSACTION_COMMIT = "repeated_transaction_commit"
+    UNBOUNDED_DATABASE_QUERY = "unbounded_database_query"
+    INEFFICIENT_BULK_OPERATION = "inefficient_bulk_operation"
 
 class FindingLocation(BaseModel):
 

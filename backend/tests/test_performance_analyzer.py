@@ -89,7 +89,7 @@ def test_analyzer_name(analyzer):
 def test_default_registry():
     analyzer = PerformanceAnalyzer()
 
-    assert analyzer.registry.total_rules == 6
+    assert analyzer.registry.total_rules == 11
 
 
 def test_empty_registry_skips_analysis():

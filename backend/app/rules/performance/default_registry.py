@@ -9,6 +9,14 @@ from app.rules.performance.algorithmic_rules import (
     StringConcatenationRule,
 )
 
+from app.rules.performance.database_rules import (
+    NPlusOneQueryRule,
+    DatabaseWriteLoopRule,
+    RepeatedCommitRule,
+    UnboundedRetrievalRule,
+    IndividualInsertRule,
+)
+
 
 def create_default_performance_registry() -> RuleRegistry:
     registry = RuleRegistry()
@@ -27,5 +35,16 @@ def create_default_performance_registry() -> RuleRegistry:
     )
 
     registry.register(StringConcatenationRule())
+
+    # Database performance rules
+    registry.register(NPlusOneQueryRule())
+
+    registry.register(DatabaseWriteLoopRule())
+
+    registry.register(RepeatedCommitRule())
+
+    registry.register(UnboundedRetrievalRule())
+
+    registry.register(IndividualInsertRule())
 
     return registry

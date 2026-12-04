@@ -168,3 +168,33 @@ EXPENSIVE_COLLECTION_OPERATIONS = frozenset({
 })
 
 MAX_ALGORITHMIC_PATTERNS_PER_FILE = 1000
+
+# Database performance rules
+N_PLUS_ONE_QUERY_RULE_ID = "PERF-007"
+DATABASE_WRITE_LOOP_RULE_ID = "PERF-008"
+REPEATED_COMMIT_RULE_ID = "PERF-009"
+UNBOUNDED_RETRIEVAL_RULE_ID = "PERF-010"
+INDIVIDUAL_INSERT_RULE_ID = "PERF-011"
+
+DATABASE_IMPORT_HINTS = frozenset({
+    "django.db", "sqlalchemy", "sqlite3", "psycopg", "psycopg2",
+})
+DATABASE_RECEIVER_HINTS = frozenset({
+    "session", "db", "cursor", "connection", "conn", "objects",
+})
+
+# Query builders such as filter() are lazy. Count the calls that fetch rows.
+DATABASE_READ_METHODS = frozenset({
+    "all", "first", "get", "one", "one_or_none", "count", "exists",
+    "scalar", "fetchone", "fetchmany", "fetchall",
+})
+DATABASE_WRITE_METHODS = frozenset({"update", "delete", "save"})
+DATABASE_INSERT_METHODS = frozenset({"add", "create", "insert"})
+DATABASE_BULK_METHODS = frozenset({
+    "add_all", "bulk_create", "bulk_update", "executemany",
+})
+DATABASE_BOUNDING_METHODS = frozenset({"limit"})
+DATABASE_SQL_READ_KEYWORDS = frozenset({"SELECT"})
+DATABASE_SQL_WRITE_KEYWORDS = frozenset({"UPDATE", "DELETE", "REPLACE"})
+
+MAX_DATABASE_PATTERNS_PER_FILE = 1000
