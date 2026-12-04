@@ -18,6 +18,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 6.10 verified.** Resource verification commit `3e862d0`. Added `blocking_analysis.py`, `blocking_rules.py` and `test_blocking_rules.py`. Registered PERF-018 through PERF-023 and updated three registry and serialization tests for the new total of 23 rules. Ten new cases cover six blocking operation families, async equivalents, alias and shadow handling, nested defaults, offloaded callables, eager arguments, comprehensions and the AST budget. All 78 targeted tests and all 2,156 backend tests passed. Compilation, pip check and diff checks passed. Detection requires a recognized synchronous API and does not resolve arbitrary wrappers. Next task is scoring in Step 6.11.
 
+**Step 6.11 verified.** Step 6.10 commit `e522dbd`. Added separate architecture and performance scoring functions in `static_scoring.py`, report schemas in `static_assessment.py` and four parametrized cases in `test_static_scoring.py`. Each unique finding contributes its severity weight times its confidence multiplier. Partial scans without weighted evidence omit scores. All 76 scoring regression tests and all 2,160 backend tests passed. Compilation, dependency and diff checks passed. Scores are heuristic. Next task is Step 6.12, integrating both reports with repository retrieval and the dependency graph.
+
 ## 2. Existing Technology Stack
 
 ### Backend
