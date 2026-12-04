@@ -1,0 +1,211 @@
+from enum import Enum
+
+from pydantic import BaseModel, Field, model_validator
+
+from app.schemas.finding import (
+    Finding,
+    FindingCategory,
+    FindingConfidence,
+    SeverityStatistics,
+)
+
+from app.schemas.intelligence import AnalyzerResult
+
+
+class ApplicationLayer(str, Enum):
+    PRESENTATION = "presentation"
+    APPLICATION = "application"
+    DOMAIN = "domain"
+    DATA_ACCESS = "data_access"
+    INFRASTRUCTURE = "infrastructure"
+    CONFIGURATION = "configuration"
+    SHARED = "shared"
+    TEST = "test"
+    UNKNOWN = "unknown"
+
+
+class LayerDetectionEvidence(BaseModel):
+    strategy: str = Field(min_length=1, max_length=100)
+    description: str = Field(min_length=1, max_length=500)
+
+
+class ModuleLayerClassification(BaseModel):
+    module_name: str = Field(min_length=1)
+    file_path: str = Field(min_length=1)
+
+    layer: ApplicationLayer = ApplicationLayer.UNKNOWN
+
+    confidence: FindingConfidence = FindingConfidence.LOW
+
+    evidence: list[LayerDetectionEvidence] = Field(
+        default_factory=list
+    )
+
+
+class ModuleArchitectureMetrics(BaseModel):
+    module_name: str = Field(min_length=1)
+    file_path: str = Field(min_length=1)
+
+    layer: ApplicationLayer = ApplicationLayer.UNKNOWN
+
+    total_lines: int = Field(default=0, ge=0)
+    total_functions: int = Field(default=0, ge=0)
+    total_classes: int = Field(default=0, ge=0)
+
+    afferent_coupling: int = Field(default=0, ge=0)
+    efferent_coupling: int = Field(default=0, ge=0)
+
+    instability: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    cohesion: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    @model_validator(mode="after")
+    def calculate_instability(self):
+        total = (
+            self.afferent_coupling
+            + self.efferent_coupling
+        )
+
+        expected = (
+            round(self.efferent_coupling / total, 4)
+            if total
+            else None
+        )
+
+        if self.instability is None:
+            self.instability = expected
+
+        elif (
+            expected is None
+            or abs(self.instability - expected) > 0.0001
+        ):
+            raise ValueError(
+                "Instability does not match coupling metrics"
+            )
+
+        return self
+
+
+class ArchitectureMetadata(BaseModel):
+    source_layer: ApplicationLayer | None = None
+    target_layer: ApplicationLayer | None = None
+
+    source_module: str | None = None
+    target_module: str | None = None
+
+    metric_name: str | None = None
+
+    observed_value: float | None = Field(
+        default=None,
+        ge=0,
+        allow_inf_nan=False,
+    )
+
+    threshold_value: float | None = Field(
+        default=None,
+        ge=0,
+        allow_inf_nan=False,
+    )
+
+
+class ArchitectureFinding(Finding):
+    category: FindingCategory = FindingCategory.ARCHITECTURE
+
+    architecture: ArchitectureMetadata = Field(
+        default_factory=ArchitectureMetadata
+    )
+
+    @model_validator(mode="after")
+    def validate_architecture_category(self):
+        if self.category != FindingCategory.ARCHITECTURE:
+            raise ValueError(
+                "Invalid architecture finding category"
+            )
+
+        return self
+
+
+class ArchitectureAnalysisStatistics(BaseModel):
+    total_candidate_files: int = Field(default=0, ge=0)
+    analyzed_files: int = Field(default=0, ge=0)
+    skipped_files: int = Field(default=0, ge=0)
+    failed_files: int = Field(default=0, ge=0)
+
+    total_modules: int = Field(default=0, ge=0)
+    classified_modules: int = Field(default=0, ge=0)
+
+    total_findings: int = Field(default=0, ge=0)
+    affected_files: int = Field(default=0, ge=0)
+
+    severity_counts: SeverityStatistics = Field(
+        default_factory=SeverityStatistics
+    )
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_candidate_files != (
+            self.analyzed_files
+            + self.skipped_files
+            + self.failed_files
+        ):
+            raise ValueError(
+                "Invalid architecture file statistics"
+            )
+
+        if self.classified_modules > self.total_modules:
+            raise ValueError(
+                "Invalid classified module count"
+            )
+
+        if self.total_findings != self.severity_counts.total:
+            raise ValueError(
+                "Invalid architecture severity count"
+            )
+
+        if self.affected_files > self.analyzed_files:
+            raise ValueError(
+                "Invalid affected file count"
+            )
+
+        return self
+
+
+class ArchitectureAnalysisResult(AnalyzerResult):
+    findings: list[ArchitectureFinding] = Field(
+        default_factory=list
+    )
+
+    module_metrics: list[ModuleArchitectureMetrics] = Field(
+        default_factory=list
+    )
+
+    layer_classifications: list[
+        ModuleLayerClassification
+    ] = Field(default_factory=list)
+
+    statistics: ArchitectureAnalysisStatistics = Field(
+        default_factory=ArchitectureAnalysisStatistics
+    )
+
+    tree_truncated: bool = False
+    findings_truncated: bool = False
+    analysis_limit_reached: bool = False
+
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.findings) != self.statistics.total_findings:
+            raise ValueError(
+                "Invalid architecture finding count"
+            )
+
+        return self

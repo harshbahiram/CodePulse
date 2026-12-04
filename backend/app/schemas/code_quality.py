@@ -11,7 +11,8 @@ from app.schemas.intelligence import (
 )
 
 from app.schemas.finding import (
-    Finding
+    Finding,
+    SeverityStatistics
 )
 
 from app.schemas.quality_metrics import (
@@ -49,29 +50,6 @@ class RuleExecutionResult(BaseModel):
     error_message: str | None = None
 
     findings_truncated: bool = False
-
-class SeverityStatistics(BaseModel):
-
-    critical: int = Field(default=0, ge=0)
-
-    high: int = Field(default=0, ge=0)
-
-    medium: int = Field(default=0, ge=0)
-
-    low: int = Field(default=0, ge=0)
-
-    info: int = Field(default=0, ge=0)
-
-    @property
-    def total(self) -> int:
-
-        return (
-            self.critical
-            + self.high
-            + self.medium
-            + self.low
-            + self.info
-        )
 
 class CodeQualityStatistics(BaseModel):
 
