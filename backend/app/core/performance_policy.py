@@ -198,3 +198,63 @@ DATABASE_SQL_READ_KEYWORDS = frozenset({"SELECT"})
 DATABASE_SQL_WRITE_KEYWORDS = frozenset({"UPDATE", "DELETE", "REPLACE"})
 
 MAX_DATABASE_PATTERNS_PER_FILE = 1000
+
+# Resource and memory performance rules
+
+UNCLOSED_FILE_RULE_ID = "PERF-012"
+UNCLOSED_CONNECTION_RULE_ID = "PERF-013"
+UNMANAGED_HTTP_CLIENT_RULE_ID = "PERF-014"
+EXCESSIVE_ALLOCATION_RULE_ID = "PERF-015"
+REDUNDANT_COPY_RULE_ID = "PERF-016"
+FULL_FILE_READ_RULE_ID = "PERF-017"
+
+RESOURCE_PERFORMANCE_RULE_IDS = frozenset({
+    UNCLOSED_FILE_RULE_ID,
+    UNCLOSED_CONNECTION_RULE_ID,
+    UNMANAGED_HTTP_CLIENT_RULE_ID,
+    EXCESSIVE_ALLOCATION_RULE_ID,
+    REDUNDANT_COPY_RULE_ID,
+    FULL_FILE_READ_RULE_ID,
+})
+
+LARGE_ALLOCATION_THRESHOLD = 100_000
+
+MAX_RESOURCE_PATTERNS_PER_FILE = 1000
+
+FILE_RESOURCE_FACTORIES = frozenset({
+    "open",
+    "builtins.open",
+    "io.open",
+})
+
+DATABASE_RESOURCE_FACTORIES = frozenset({
+    "sqlite3.connect",
+    "psycopg.connect",
+    "psycopg2.connect",
+    "asyncpg.connect",
+    "aiosqlite.connect",
+    "pymysql.connect",
+    "mysql.connector.connect",
+})
+
+HTTP_RESOURCE_FACTORIES = frozenset({
+    "requests.Session",
+    "requests.sessions.Session",
+    "httpx.Client",
+    "httpx.AsyncClient",
+    "aiohttp.ClientSession",
+})
+
+ASYNC_RESOURCE_CLEANUP = {
+    "httpx.AsyncClient": "aclose",
+    "aiohttp.ClientSession": "close",
+    "asyncpg.connect": "close",
+    "aiosqlite.connect": "close",
+}
+
+COLLECTION_COPY_CONSTRUCTORS = frozenset({
+    "list",
+    "tuple",
+    "set",
+    "dict",
+})

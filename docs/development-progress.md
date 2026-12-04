@@ -14,6 +14,8 @@ The repository audit started on `dev-harsh` at `bb23409`. Created `docs/remainin
 
 The application must analyze repository source code without executing untrusted repository code.
 
+**Step 6.9 verified.** Audit commit `8928371`. The resource analyzer, resource rules, scoped name resolver and their tests cover PERF-012 through PERF-017. Updated the registry, finding schema, performance policy and performance regression tests. Registry expectations increased from 11 to 17 because six production rules were added. Ten additional regression cases cover async cleanup, mutually exclusive acquisitions, deferred callbacks, transaction-only contexts and sibling scopes. All 110 targeted tests and all 2,146 backend tests passed. Compilation, pip check and diff checks passed. Ownership through containers, arbitrary aliases, early exits and exceptional paths remains heuristic. Next task is Step 6.10.
+
 ## 2. Existing Technology Stack
 
 ### Backend
