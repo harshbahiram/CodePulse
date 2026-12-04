@@ -1,5 +1,11 @@
 # CodePulse - Architecture and Performance Analysis
 
+## Repository API
+
+`POST /api/v1/repositories/performance` accepts `{"repository_url":"https://github.com/example/project","branch":"main"}`. The report includes the commit, retrieval coverage, duration, rule findings and a confidence-weighted assessment. A partial scan with no weighted findings has a null score. A complete scan starts at 100 and deducts the sum of severity weights multiplied by confidence, once per fingerprint.
+
+`POST /api/v1/repositories/architecture` accepts the same fields and an optional `layer_policy_enabled` boolean. The project-specific layer policy defaults to disabled. Enable it for repositories that follow the layered architecture. The response includes layers, graph edges with import lines, module metrics, dependency cycles, violations and the assessment. Both endpoints are documented in the generated FastAPI OpenAPI schema.
+
 Step 6.10 adds PERF-018 through PERF-023 for synchronous sleep, HTTP, subprocess, file, database and other wait operations in coroutines. Evidence identifies the recognized operation and location. The scanner distinguishes passing a callable to a worker from executing it while constructing the worker's arguments. Dynamic dispatch, application-specific wrappers and indirect callback execution can escape detection.
 
 ## Objective

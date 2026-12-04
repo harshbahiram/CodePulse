@@ -20,6 +20,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 6.11 verified.** Step 6.10 commit `e522dbd`. Added separate architecture and performance scoring functions in `static_scoring.py`, report schemas in `static_assessment.py` and four parametrized cases in `test_static_scoring.py`. Each unique finding contributes its severity weight times its confidence multiplier. Partial scans without weighted evidence omit scores. All 76 scoring regression tests and all 2,160 backend tests passed. Compilation, dependency and diff checks passed. Scores are heuristic. Next task is Step 6.12, integrating both reports with repository retrieval and the dependency graph.
 
+**Step 6.12 verified.** Scoring commit `857faaa`. Added `static_analysis_service.py`, `static_report.py` and `test_static_api.py`, registered both repository endpoints, removed the duplicate architecture schema block and added request examples. Each report uses one snapshot and one AST pass. The API verifies the pinned commit, normalized graph edges, retrieval counts, policy state, invalid URLs and partial scores. All 34 targeted tests and all 2,164 backend tests passed. Compilation, pip check and diff checks passed. Empty Python initializers omitted by the existing filter count as missing AST coverage. Next task is Step 6.13 integration verification.
+
 ## 2. Existing Technology Stack
 
 ### Backend

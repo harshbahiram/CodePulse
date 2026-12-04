@@ -1,4 +1,8 @@
+from time import perf_counter
 from typing import Annotated
+
+from app.schemas.static_report import ArchitectureRequest, RepositoryArchitectureReport, RepositoryPerformanceReport
+from app.services.static_analysis_service import RepositoryStaticService
 
 from fastapi import APIRouter, Depends
 
@@ -247,3 +251,18 @@ def analyze_repository_security(
         repository_url=str(request.repository_url),
         branch=request.branch,
     )
+
+@router.post("/architecture", response_model=RepositoryArchitectureReport,
+             summary="Assess architecture at a repository commit")
+def analyze_architecture(request: ArchitectureRequest, github_client: GitHubDependency):
+    started = perf_counter()
+    session = RepositoryStaticService(github_client).session(request)
+    return session.architecture(request.layer_policy_enabled, started)
+
+
+@router.post("/performance", response_model=RepositoryPerformanceReport,
+             summary="Find potential static performance issues at a repository commit")
+def analyze_performance(request: RepositoryRequest, github_client: GitHubDependency):
+    started = perf_counter()
+    session = RepositoryStaticService(github_client).session(request)
+    return session.performance(started)
