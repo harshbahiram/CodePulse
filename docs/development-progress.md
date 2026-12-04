@@ -22,6 +22,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 6.12 verified.** Scoring commit `857faaa`. Added `static_analysis_service.py`, `static_report.py` and `test_static_api.py`, registered both repository endpoints, removed the duplicate architecture schema block and added request examples. Each report uses one snapshot and one AST pass. The API verifies the pinned commit, normalized graph edges, retrieval counts, policy state, invalid URLs and partial scores. All 34 targeted tests and all 2,164 backend tests passed. Compilation, pip check and diff checks passed. Empty Python initializers omitted by the existing filter count as missing AST coverage. Next task is Step 6.13 integration verification.
 
+**Step 6.13 verified.** API commit `12e5ea0`. Added `test_phase6_integration.py` and `docs/phase-6-summary.md`. Seven new integration cases exercise unsupported and empty repositories, invalid syntax, oversized and truncated input, one shared AST parse, real cycle findings, stable scores and sanitized graph failure isolation. All 106 targeted tests and all 2,171 backend tests passed. Compilation and dependency checks passed. Next task is Step 7.1, the Gemini provider.
+
 ## 2. Existing Technology Stack
 
 ### Backend
