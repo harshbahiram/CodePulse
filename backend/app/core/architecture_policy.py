@@ -97,3 +97,153 @@ RESTRICTED_LAYER_DEPENDENCIES = frozenset({
     ("application", "presentation"),
     ("infrastructure", "presentation"),
 })
+
+# Layer discovery scoring
+LAYER_DIRECTORY_WEIGHT = 4
+LAYER_FILENAME_WEIGHT = 3
+LAYER_IMPORT_WEIGHT = 1
+LAYER_CLASS_WEIGHT = 3
+LAYER_DECORATOR_WEIGHT = 4
+
+LAYER_MINIMUM_SCORE = 3
+LAYER_HIGH_CONFIDENCE_SCORE = 7
+LAYER_MINIMUM_SCORE_MARGIN = 2
+
+MAX_LAYER_EVIDENCE = 20
+
+LAYER_FILENAME_SUFFIXES = {
+    "presentation": (
+        "_controller",
+        "_router",
+        "_route",
+        "_view",
+        "_endpoint",
+    ),
+    "application": (
+        "_service",
+        "_use_case",
+        "_usecase",
+    ),
+    "domain": (
+        "_entity",
+        "_value_object",
+    ),
+    "data_access": (
+        "_repository",
+        "_dao",
+    ),
+    "infrastructure": (
+        "_client",
+        "_adapter",
+        "_gateway",
+    ),
+    "configuration": (
+        "_config",
+        "_settings",
+    ),
+    "shared": (
+        "_utils",
+        "_helper",
+    ),
+}
+
+LAYER_FILENAME_HINTS = {
+    "presentation": frozenset({
+        "routes", "router", "views", "controllers",
+    }),
+    "configuration": frozenset({
+        "config", "settings", "configuration",
+    }),
+    "shared": frozenset({
+        "utils", "helpers",
+    }),
+}
+
+LAYER_IMPORT_HINTS = {
+    "presentation": frozenset({
+        "fastapi",
+        "flask",
+        "django.http",
+        "django.views",
+        "rest_framework.views",
+        "rest_framework.viewsets",
+        "starlette.responses",
+    }),
+    "data_access": frozenset({
+        "sqlalchemy",
+        "django.db",
+        "psycopg",
+        "psycopg2",
+        "sqlite3",
+        "pymongo",
+    }),
+    "infrastructure": frozenset({
+        "requests",
+        "httpx",
+        "boto3",
+        "redis",
+        "aiohttp",
+    }),
+    "configuration": frozenset({
+        "pydantic_settings",
+        "dotenv",
+    }),
+    "test": frozenset({
+        "pytest",
+        "unittest",
+    }),
+}
+
+LAYER_CLASS_SUFFIXES = {
+    "presentation": (
+        "Controller",
+        "APIView",
+        "ViewSet",
+        "Router",
+    ),
+    "application": (
+        "Service",
+        "UseCase",
+    ),
+    "domain": (
+        "Entity",
+        "ValueObject",
+    ),
+    "data_access": (
+        "Repository",
+        "DAO",
+    ),
+    "infrastructure": (
+        "Client",
+        "Adapter",
+        "Gateway",
+    ),
+    "configuration": (
+        "Settings",
+        "Config",
+    ),
+    "test": (
+        "TestCase",
+    ),
+}
+
+HTTP_ROUTE_DECORATORS = frozenset({
+    "get",
+    "post",
+    "put",
+    "patch",
+    "delete",
+    "head",
+    "options",
+    "route",
+    "websocket",
+    "api_route",
+})
+
+ROUTE_RECEIVER_HINTS = frozenset({
+    "app",
+    "router",
+    "api",
+    "blueprint",
+    "bp",
+})

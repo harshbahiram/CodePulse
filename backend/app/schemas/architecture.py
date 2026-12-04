@@ -11,6 +11,8 @@ from app.schemas.finding import (
 
 from app.schemas.intelligence import AnalyzerResult
 
+from pydantic import BaseModel, Field, model_validator
+
 
 class ApplicationLayer(str, Enum):
     PRESENTATION = "presentation"
@@ -207,5 +209,84 @@ class ArchitectureAnalysisResult(AnalyzerResult):
             raise ValueError(
                 "Invalid architecture finding count"
             )
+
+        return self
+
+class LayerDiscoveryStatistics(BaseModel):
+    total_candidate_files: int = Field(default=0, ge=0)
+    analyzed_files: int = Field(default=0, ge=0)
+    skipped_files: int = Field(default=0, ge=0)
+    failed_files: int = Field(default=0, ge=0)
+
+    classified_modules: int = Field(default=0, ge=0)
+    unknown_modules: int = Field(default=0, ge=0)
+
+    high_confidence_modules: int = Field(default=0, ge=0)
+    medium_confidence_modules: int = Field(default=0, ge=0)
+    low_confidence_modules: int = Field(default=0, ge=0)
+
+    layer_distribution: dict[ApplicationLayer, int] = Field(
+        default_factory=dict
+    )
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_candidate_files != (
+            self.analyzed_files
+            + self.skipped_files
+            + self.failed_files
+        ):
+            raise ValueError("Invalid file statistics")
+
+        if self.analyzed_files != (
+            self.classified_modules + self.unknown_modules
+        ):
+            raise ValueError("Invalid classification statistics")
+
+        if self.analyzed_files != (
+            self.high_confidence_modules
+            + self.medium_confidence_modules
+            + self.low_confidence_modules
+        ):
+            raise ValueError("Invalid confidence statistics")
+
+        if any(count < 0 for count in self.layer_distribution.values()):
+            raise ValueError("Invalid layer distribution")
+
+        if sum(self.layer_distribution.values()) != self.analyzed_files:
+            raise ValueError("Layer distribution count mismatch")
+
+        if self.layer_distribution.get(
+            ApplicationLayer.UNKNOWN, 0
+        ) != self.unknown_modules:
+            raise ValueError("Unknown module count mismatch")
+
+        return self
+
+
+class LayerDiscoveryResult(AnalyzerResult):
+    classifications: list[ModuleLayerClassification] = Field(
+        default_factory=list
+    )
+
+    statistics: LayerDiscoveryStatistics = Field(
+        default_factory=LayerDiscoveryStatistics
+    )
+
+    tree_truncated: bool = False
+    analysis_limit_reached: bool = False
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.classifications) != self.statistics.analyzed_files:
+            raise ValueError("Invalid classification count")
+
+        paths = [
+            item.file_path for item in self.classifications
+        ]
+
+        if len(paths) != len(set(paths)):
+            raise ValueError("Duplicate module classifications")
 
         return self
