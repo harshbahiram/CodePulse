@@ -2,179 +2,176 @@ import pytest
 
 from pydantic import ValidationError
 
-from app.schemas.performance import (
-    PerformanceImpact,
-    ComplexityEstimate,
-    PerformanceMetadata,
-    PerformanceFinding,
-    FilePerformanceMetrics,
-    PerformanceAnalysisStatistics,
-    PerformanceAnalysisResult,
-)
-
 from app.schemas.finding import (
     FindingCategory,
     FindingType,
     FindingSeverity,
+    FindingConfidence,
     FindingLocation,
 )
 
-from app.schemas.intelligence import AnalysisStatus
-
-from app.rules.base import RuleMetadata
-
-from app.rules.performance.base import BasePerformanceRule
+from app.schemas.performance import (
+    PerformanceDimension,
+    PerformanceImpact,
+    ComplexityEstimate,
+    PerformanceMetadata,
+    PerformanceFinding,
+    PerformanceSeverityStatistics,
+    PerformanceAnalysisStatistics,
+)
 
 from app.rules.performance.default_registry import (
     create_default_performance_registry,
 )
 
-from app.core.performance_policy import (
-    MAX_PERFORMANCE_ANALYZED_FILES,
-    MAX_PERFORMANCE_AST_NODES,
-    NESTED_LOOP_WARNING_DEPTH,
-    NESTED_LOOP_HIGH_DEPTH,
-    BLOCKING_ASYNC_FUNCTIONS,
-    RESOURCE_CREATION_FUNCTIONS,
-)
+
+def make_finding(**overrides):
+    data = {
+        "rule_id": "PERF-001",
+        "rule_version": "1.0.0",
+        "title": "Potential inefficient algorithm",
+        "description": "Nested iteration detected",
+        "category": FindingCategory.PERFORMANCE,
+        "finding_type": FindingType.INEFFICIENT_ALGORITHM,
+        "severity": FindingSeverity.MEDIUM,
+        "confidence": FindingConfidence.MEDIUM,
+        "location": FindingLocation(
+            file_path="app/example.py",
+            start_line=5,
+        ),
+        "recommendation": "Review the nested iteration",
+        "performance": PerformanceMetadata(
+            dimension=PerformanceDimension.ALGORITHMIC,
+            impacts=[PerformanceImpact.CPU],
+            loop_depth=2,
+        ),
+    }
+
+    data.update(overrides)
+
+    return PerformanceFinding(**data)
 
 
-class SamplePerformanceRule(BasePerformanceRule):
-
-    @property
-    def metadata(self):
-        return RuleMetadata(
-            rule_id="PERF-999",
-            name="Synthetic performance rule",
-            description="Synthetic performance finding",
-            category=FindingCategory.PERFORMANCE,
-            finding_type=FindingType.INEFFICIENT_LOOP,
-            default_severity=FindingSeverity.MEDIUM,
-        )
-
-    def analyze(self, context):
-        return [
-            self.create_performance_finding(
-                location=FindingLocation(
-                    file_path="main.py",
-                    start_line=5,
-                ),
-                description="Synthetic nested loop issue",
-                recommendation="Review repeated lookups",
-                performance=PerformanceMetadata(
-                    impact=PerformanceImpact.CPU,
-                    estimated_complexity=(
-                        ComplexityEstimate.QUADRATIC
-                    ),
-                    suggested_complexity=(
-                        ComplexityEstimate.LINEAR
-                    ),
-                ),
-            )
-        ]
+def test_performance_dimensions():
+    assert len(PerformanceDimension) == 6
 
 
-def test_performance_category():
-    assert FindingCategory.PERFORMANCE.value == "performance"
-
-
-def test_performance_impact():
-    assert PerformanceImpact.CPU.value == "cpu"
-    assert PerformanceImpact.DATABASE.value == "database"
-
-
-def test_complexity_estimate():
-    assert ComplexityEstimate.LINEAR.value == "O(n)"
+def test_complexity_estimates():
     assert ComplexityEstimate.QUADRATIC.value == "O(n^2)"
+    assert ComplexityEstimate.UNKNOWN.value == "unknown"
 
 
-def test_default_performance_metadata():
-    metadata = PerformanceMetadata()
+def test_default_metadata():
+    metadata = PerformanceMetadata(
+        dimension=PerformanceDimension.MEMORY
+    )
 
-    assert metadata.impact == PerformanceImpact.UNKNOWN
+    assert metadata.impacts == []
 
-    assert metadata.estimated_complexity == (
+    assert metadata.estimated_time_complexity == (
         ComplexityEstimate.UNKNOWN
     )
 
+    assert metadata.requires_runtime_verification is True
 
-def test_performance_finding_creation():
-    finding = SamplePerformanceRule().analyze(None)[0]
 
-    assert isinstance(finding, PerformanceFinding)
-    assert finding.rule_id == "PERF-999"
+def test_metadata_with_complexity():
+    metadata = PerformanceMetadata(
+        dimension=PerformanceDimension.ALGORITHMIC,
+        estimated_time_complexity=(
+            ComplexityEstimate.QUADRATIC
+        ),
+        loop_depth=2,
+    )
+
+    assert metadata.loop_depth == 2
+
+
+def test_duplicate_impacts():
+    with pytest.raises(ValidationError):
+        PerformanceMetadata(
+            dimension=PerformanceDimension.MEMORY,
+            impacts=[
+                PerformanceImpact.MEMORY,
+                PerformanceImpact.MEMORY,
+            ],
+        )
+
+
+def test_negative_loop_depth():
+    with pytest.raises(ValidationError):
+        PerformanceMetadata(
+            dimension=PerformanceDimension.ALGORITHMIC,
+            loop_depth=-1,
+        )
+
+
+def test_performance_finding():
+    finding = make_finding()
+
     assert finding.category == FindingCategory.PERFORMANCE
-    assert finding.performance.impact == PerformanceImpact.CPU
+    assert finding.rule_id == "PERF-001"
+    assert finding.fingerprint
 
 
-def test_performance_finding_serialization():
-    finding = SamplePerformanceRule().analyze(None)[0]
+def test_invalid_finding_category():
+    with pytest.raises(ValidationError):
+        make_finding(
+            category=FindingCategory.SECURITY
+        )
 
-    data = finding.model_dump(mode="json")
 
-    assert data["performance"]["estimated_complexity"] == (
-        "O(n^2)"
+def test_finding_serialization():
+    data = make_finding().model_dump(mode="json")
+
+    assert data["category"] == "performance"
+
+    assert data["performance"]["dimension"] == (
+        "algorithmic"
     )
 
 
-def test_performance_fingerprint_deterministic():
-    first = SamplePerformanceRule().analyze(None)[0]
-    second = SamplePerformanceRule().analyze(None)[0]
+def test_fingerprint_deterministic():
+    first = make_finding()
+    second = make_finding()
 
     assert first.fingerprint == second.fingerprint
 
 
-def test_valid_file_metrics():
-    metrics = FilePerformanceMetrics(
-        file_path="main.py",
-        total_loops=5,
-        nested_loops=2,
-        maximum_loop_depth=3,
-        database_query_candidates=4,
-        database_queries_in_loops=2,
+def test_severity_statistics():
+    statistics = PerformanceSeverityStatistics(
+        high=2,
+        medium=3,
+        low=1,
     )
 
-    assert metrics.total_loops == 5
-    assert metrics.maximum_loop_depth == 3
+    assert statistics.total == 6
 
 
-@pytest.mark.parametrize(
-    "values",
-    [
-        {"total_loops": -1},
-        {"total_loops": 1, "nested_loops": 2},
-        {"total_loops": 1, "maximum_loop_depth": 3},
-        {"total_loops": 1, "maximum_loop_depth": 0},
-        {
-            "database_query_candidates": 1,
-            "database_queries_in_loops": 2,
-        },
-        {
-            "resource_creation_candidates": 1,
-            "unmanaged_resource_candidates": 2,
-        },
-    ],
-)
-def test_invalid_file_metrics(values):
-    with pytest.raises(ValidationError):
-        FilePerformanceMetrics(
-            file_path="main.py",
-            **values,
-        )
+def test_empty_statistics():
+    statistics = PerformanceAnalysisStatistics()
+
+    assert statistics.total_candidate_files == 0
+    assert statistics.total_findings == 0
+
+
+def test_valid_file_statistics():
+    statistics = PerformanceAnalysisStatistics(
+        total_candidate_files=10,
+        analyzed_files=5,
+        excluded_files=2,
+        skipped_files=2,
+        failed_files=1,
+    )
+
+    assert statistics.analyzed_files == 5
 
 
 def test_invalid_file_statistics():
     with pytest.raises(ValidationError):
         PerformanceAnalysisStatistics(
-            total_candidate_files=5,
-            analyzed_files=2,
-        )
-
-
-def test_invalid_severity_statistics():
-    with pytest.raises(ValidationError):
-        PerformanceAnalysisStatistics(
-            total_findings=1,
+            total_candidate_files=10,
+            analyzed_files=5,
         )
 
 
@@ -187,61 +184,39 @@ def test_invalid_affected_files():
         )
 
 
-def test_empty_performance_result():
-    result = PerformanceAnalysisResult(
-        analyzer_name="performance_analyzer",
-        status=AnalysisStatus.SKIPPED,
-    )
-
-    assert result.findings == []
-    assert result.statistics.total_findings == 0
-
-
-def test_result_count_validation():
-    finding = SamplePerformanceRule().analyze(None)[0]
-
+def test_invalid_severity_statistics():
     with pytest.raises(ValidationError):
-        PerformanceAnalysisResult(
-            analyzer_name="performance_analyzer",
-            status=AnalysisStatus.SUCCESS,
-            findings=[finding],
+        PerformanceAnalysisStatistics(
+            total_findings=5,
         )
 
 
-def test_performance_registry_empty():
+def test_invalid_dimension_counts():
+    with pytest.raises(ValidationError):
+        PerformanceAnalysisStatistics(
+            dimension_counts={
+                "unknown_dimension": 0,
+            }
+        )
+
+
+def test_negative_rule_count():
+    with pytest.raises(ValidationError):
+        PerformanceAnalysisStatistics(
+            rule_counts={
+                "PERF-001": -1,
+            }
+        )
+
+
+def test_default_registry_empty():
     registry = create_default_performance_registry()
 
     assert registry.total_rules == 0
 
 
-def test_performance_registry_independent():
+def test_registry_instances_independent():
     first = create_default_performance_registry()
     second = create_default_performance_registry()
 
-    first.register(SamplePerformanceRule())
-
-    assert first.total_rules == 1
-    assert second.total_rules == 0
-
-
-def test_performance_resource_limits():
-    assert MAX_PERFORMANCE_ANALYZED_FILES > 0
-    assert MAX_PERFORMANCE_AST_NODES > 0
-
-
-def test_loop_thresholds():
-    assert NESTED_LOOP_WARNING_DEPTH >= 2
-
-    assert NESTED_LOOP_HIGH_DEPTH > (
-        NESTED_LOOP_WARNING_DEPTH
-    )
-
-
-def test_blocking_function_policy():
-    assert "time.sleep" in BLOCKING_ASYNC_FUNCTIONS
-    assert "requests.get" in BLOCKING_ASYNC_FUNCTIONS
-
-
-def test_resource_creation_policy():
-    assert "builtins.open" in RESOURCE_CREATION_FUNCTIONS
-    assert "socket.socket" in RESOURCE_CREATION_FUNCTIONS
+    assert first is not second

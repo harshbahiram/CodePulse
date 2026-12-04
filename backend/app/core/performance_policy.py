@@ -88,3 +88,52 @@ POTENTIALLY_EXPENSIVE_BUILTINS = frozenset({
     "builtins.list",
     "builtins.set",
 })
+
+PERFORMANCE_REPORT_VERSION = "1.0.0"
+PERFORMANCE_RULE_VERSION = "1.0.0"
+
+# Resource limits
+MAX_PERFORMANCE_ANALYZED_FILES = 500
+MAX_PERFORMANCE_SOURCE_BYTES = 256 * 1024
+MAX_PERFORMANCE_TOTAL_BYTES = 5 * 1024 * 1024
+
+MAX_PERFORMANCE_FINDINGS = 5000
+MAX_PERFORMANCE_WARNINGS = 200
+
+MAX_PERFORMANCE_FINDINGS_PER_FILE = 100
+MAX_PERFORMANCE_FINDINGS_PER_RULE = 500
+
+# Supported source files
+PERFORMANCE_SUPPORTED_EXTENSIONS = frozenset({
+    ".py",
+    ".pyi",
+})
+
+# Rule identifier
+PERFORMANCE_RULE_PREFIX = "PERF-"
+
+# Algorithmic analysis thresholds
+MIN_NESTED_LOOP_DEPTH = 2
+HIGH_NESTED_LOOP_DEPTH = 3
+
+MAX_LOOP_ANALYSIS_DEPTH = 20
+
+# Database analysis thresholds
+MIN_DATABASE_OPERATIONS_IN_LOOP = 1
+
+# Resource analysis thresholds
+MAX_RESOURCE_TRACKING_DEPTH = 20
+
+# Excluded directories
+PERFORMANCE_EXCLUDED_DIRECTORIES = frozenset({
+    "tests",
+    "test",
+    "migrations",
+    "alembic",
+    "generated",
+    "vendor",
+    "third_party",
+    "__pycache__",
+    ".venv",
+    "venv",
+})

@@ -1,20 +1,34 @@
+from abc import abstractmethod
+
+from app.core.performance_policy import (
+    PERFORMANCE_RULE_PREFIX,
+)
+
 from app.rules.base import BaseRule
 
 from app.schemas.finding import (
     FindingCategory,
     FindingConfidence,
-    FindingEvidence,
-    FindingLocation,
     FindingSeverity,
+    FindingLocation,
+    FindingEvidence,
 )
 
 from app.schemas.performance import (
     PerformanceFinding,
     PerformanceMetadata,
+    PerformanceDimension,
+    PerformanceImpact,
+    ComplexityEstimate,
 )
 
 
 class BasePerformanceRule(BaseRule):
+
+    @property
+    @abstractmethod
+    def dimension(self) -> PerformanceDimension:
+        raise NotImplementedError
 
     def create_performance_finding(
         self,
@@ -22,10 +36,17 @@ class BasePerformanceRule(BaseRule):
         location: FindingLocation,
         description: str,
         recommendation: str,
-        performance: PerformanceMetadata | None = None,
         evidence: list[FindingEvidence] | None = None,
         severity: FindingSeverity | None = None,
         confidence: FindingConfidence = FindingConfidence.MEDIUM,
+        impacts: list[PerformanceImpact] | None = None,
+        time_complexity: ComplexityEstimate = (
+            ComplexityEstimate.UNKNOWN
+        ),
+        space_complexity: ComplexityEstimate = (
+            ComplexityEstimate.UNKNOWN
+        ),
+        loop_depth: int | None = None,
     ) -> PerformanceFinding:
 
         metadata = self.metadata
@@ -35,25 +56,35 @@ class BasePerformanceRule(BaseRule):
                 "Invalid performance rule category"
             )
 
+        if not metadata.rule_id.startswith(
+            PERFORMANCE_RULE_PREFIX
+        ):
+            raise ValueError(
+                "Invalid performance rule identifier"
+            )
+
         return PerformanceFinding(
             rule_id=metadata.rule_id,
             rule_version=metadata.version,
             title=metadata.name,
             description=description,
+
             category=FindingCategory.PERFORMANCE,
             finding_type=metadata.finding_type,
-            severity=(
-                severity
-                if severity is not None
-                else metadata.default_severity
-            ),
+
+            severity=severity or metadata.default_severity,
             confidence=confidence,
+
             location=location,
-            recommendation=recommendation,
             evidence=evidence or [],
-            performance=(
-                performance
-                if performance is not None
-                else PerformanceMetadata()
+            recommendation=recommendation,
+
+            performance=PerformanceMetadata(
+                dimension=self.dimension,
+                impacts=impacts or [],
+                estimated_time_complexity=time_complexity,
+                estimated_space_complexity=space_complexity,
+                loop_depth=loop_depth,
+                requires_runtime_verification=True,
             ),
         )

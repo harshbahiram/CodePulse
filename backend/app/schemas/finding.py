@@ -76,6 +76,10 @@ class FindingType(str, Enum):
     BLOCKING_ASYNC_OPERATION = "blocking_async_operation"
     EXCESSIVE_MEMORY_USAGE = "excessive_memory_usage"
     INEFFICIENT_STRING_OPERATION = "inefficient_string_operation"
+    INEFFICIENT_ALGORITHM = "inefficient_algorithm"
+    EXCESSIVE_MEMORY = "excessive_memory"
+    REDUNDANT_COMPUTATION = "redundant_computation"
+    BLOCKING_OPERATION = "blocking_operation"
 
 class FindingLocation(BaseModel):
 
