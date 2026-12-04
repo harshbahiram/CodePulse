@@ -32,6 +32,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.4 verified.** Implemented explanations for four scanner categories in the recommendation engine. Added tests for evidence linkage, fixed instructions, scanner record preservation and unsupported categories. Model prose still requires human review. Next task is fix suggestions. Previous checkpoint `33d4ef5`. All 22 targeted tests and all 2201 backend tests passed. Compilation, dependency and diff checks passed.
 
+**Step 7.5 verified.** Added fix generation and regression cases for file identity and sensitive-file exclusions. Suggestions carry explicit unverified status, alternatives and verification steps. Next task is deterministic finding prioritization. Previous checkpoint `1ddd6e3`. All 17 targeted tests and all 2204 backend tests passed. Compilation, dependency and diff checks passed.
+
 ## 2. Existing Technology Stack
 
 ### Backend
