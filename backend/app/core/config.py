@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from sqlalchemy import URL
 
 
@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     GITHUB_API_BASE_URL: str = "https://api.github.com"
     GITHUB_API_TIMEOUT: int = 30
     GITHUB_API_VERSION: str = "2022-11-28"
+
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_MODEL: str = Field(default="gemini-3.5-flash-lite", pattern=r"^[a-z0-9][a-z0-9.-]{0,79}$")
+    GEMINI_TIMEOUT: float = Field(default=15.0, ge=1, le=60)
+    GEMINI_RETRIES: int = Field(default=1, ge=0, le=2)
 
     @field_validator("DEBUG", mode="before")
     @classmethod
