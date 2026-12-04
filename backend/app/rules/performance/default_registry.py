@@ -17,6 +17,8 @@ from app.rules.performance.database_rules import (
     IndividualInsertRule,
 )
 
+from app.rules.performance.blocking_rules import BLOCKING_RULES, BlockingOperationRule
+
 from app.rules.performance.resource_rules import (
     UnclosedFileRule,
     UnclosedConnectionRule,
@@ -47,5 +49,8 @@ def create_default_performance_registry() -> RuleRegistry:
     registry.register(ExcessiveAllocationRule())
     registry.register(RedundantCollectionCopyRule())
     registry.register(FullFileReadRule())
+
+    for rule in BLOCKING_RULES:
+        registry.register(BlockingOperationRule(*rule))
 
     return registry

@@ -1,5 +1,7 @@
 # CodePulse - Architecture and Performance Analysis
 
+Step 6.10 adds PERF-018 through PERF-023 for synchronous sleep, HTTP, subprocess, file, database and other wait operations in coroutines. Evidence identifies the recognized operation and location. The scanner distinguishes passing a callable to a worker from executing it while constructing the worker's arguments. Dynamic dispatch, application-specific wrappers and indirect callback execution can escape detection.
+
 ## Objective
 
 Identify architectural weaknesses and potential

@@ -39,7 +39,7 @@ def scan(analyzer, source):
 def test_registered_rules():
     registry = create_default_performance_registry()
 
-    assert registry.total_rules == 17
+    assert registry.total_rules == 23
 
 
 @pytest.mark.parametrize(
@@ -335,7 +335,7 @@ def test_serialization(analyzer):
 
     data = result.model_dump(mode="json")
 
-    assert data["enabled_rules"] == 17
+    assert data["enabled_rules"] == 23
 
     assert data["findings"][0]["rule_id"] == (
         "PERF-012"
