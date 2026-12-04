@@ -209,10 +209,10 @@ def test_negative_rule_count():
         )
 
 
-def test_default_registry_empty():
+def test_default_registry():
     registry = create_default_performance_registry()
 
-    assert registry.total_rules == 0
+    assert registry.total_rules == 6
 
 
 def test_registry_instances_independent():

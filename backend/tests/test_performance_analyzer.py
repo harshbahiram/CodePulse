@@ -86,14 +86,16 @@ def test_analyzer_name(analyzer):
     assert analyzer.name == "performance_analyzer"
 
 
-def test_default_registry_empty():
+def test_default_registry():
     analyzer = PerformanceAnalyzer()
 
-    assert analyzer.registry.total_rules == 0
+    assert analyzer.registry.total_rules == 6
 
 
 def test_empty_registry_skips_analysis():
-    analyzer = PerformanceAnalyzer()
+    analyzer = PerformanceAnalyzer(
+        registry=RuleRegistry()
+    )
 
     result = analyzer.analyze(
         make_context({
@@ -110,7 +112,6 @@ def test_empty_registry_skips_analysis():
         warning.code == "NO_PERFORMANCE_RULES"
         for warning in result.warnings
     )
-
 
 def test_empty_repository(analyzer):
     result = analyzer.analyze(
