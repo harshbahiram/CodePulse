@@ -75,7 +75,7 @@ class FindingType(str, Enum):
     RESOURCE_LEAK = "resource_leak"
     BLOCKING_ASYNC_OPERATION = "blocking_async_operation"
     EXCESSIVE_MEMORY_USAGE = "excessive_memory_usage"
-    INEFFICIENT_STRING_OPERATION = "inefficient_string_operation" 
+    INEFFICIENT_STRING_OPERATION = "inefficient_string_operation"
 
 class FindingLocation(BaseModel):
 

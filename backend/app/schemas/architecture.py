@@ -631,3 +631,182 @@ class ModuleMetricsResult(AnalyzerResult):
             raise ValueError("Duplicate module metrics")
 
         return self
+
+class CircularDependencyType(str, Enum):
+    DIRECT = "direct"
+    MULTI_MODULE = "multi_module"
+
+
+class CircularDependencyComponent(BaseModel):
+    component_id: str = Field(min_length=1)
+
+    cycle_type: CircularDependencyType
+
+    modules: list[str] = Field(
+        min_length=2
+    )
+
+    internal_edge_count: int = Field(ge=2)
+
+    evidence_edges: list[InternalDependencyEdge] = Field(
+        default_factory=list
+    )
+
+    evidence_truncated: bool = False
+
+    @property
+    def module_count(self) -> int:
+        return len(self.modules)
+
+    @model_validator(mode="after")
+    def validate_component(self):
+        module_set = set(self.modules)
+
+        if len(module_set) != len(self.modules):
+            raise ValueError("Duplicate component modules")
+
+        expected_type = (
+            CircularDependencyType.DIRECT
+            if len(self.modules) == 2
+            else CircularDependencyType.MULTI_MODULE
+        )
+
+        if self.cycle_type != expected_type:
+            raise ValueError("Invalid circular dependency type")
+
+        if self.internal_edge_count < len(self.modules):
+            raise ValueError("Invalid internal edge count")
+
+        if len(self.evidence_edges) > self.internal_edge_count:
+            raise ValueError("Invalid evidence edge count")
+
+        if self.evidence_truncated != (
+            len(self.evidence_edges) < self.internal_edge_count
+        ):
+            raise ValueError("Invalid evidence truncation status")
+
+        seen = set()
+
+        for edge in self.evidence_edges:
+            if (
+                edge.source_path not in module_set
+                or edge.target_path not in module_set
+            ):
+                raise ValueError(
+                    "Evidence edge is outside the component"
+                )
+
+            if edge.source_path == edge.target_path:
+                raise ValueError("Unexpected self dependency")
+
+            key = (
+                edge.source_path,
+                edge.target_path,
+            )
+
+            if key in seen:
+                raise ValueError("Duplicate evidence edge")
+
+            seen.add(key)
+
+        return self
+
+
+class CircularDependencyStatistics(BaseModel):
+    total_modules: int = Field(default=0, ge=0)
+    analyzed_modules: int = Field(default=0, ge=0)
+    skipped_modules: int = Field(default=0, ge=0)
+
+    total_dependencies: int = Field(default=0, ge=0)
+    analyzed_dependencies: int = Field(default=0, ge=0)
+    skipped_dependencies: int = Field(default=0, ge=0)
+
+    total_components: int = Field(default=0, ge=0)
+
+    direct_cycles: int = Field(default=0, ge=0)
+    multi_module_cycles: int = Field(default=0, ge=0)
+
+    affected_modules: int = Field(default=0, ge=0)
+    largest_component_size: int = Field(default=0, ge=0)
+
+    total_findings: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_modules != (
+            self.analyzed_modules + self.skipped_modules
+        ):
+            raise ValueError("Invalid module statistics")
+
+        if self.total_dependencies != (
+            self.analyzed_dependencies
+            + self.skipped_dependencies
+        ):
+            raise ValueError("Invalid dependency statistics")
+
+        if self.total_components != (
+            self.direct_cycles + self.multi_module_cycles
+        ):
+            raise ValueError("Invalid component statistics")
+
+        if self.affected_modules > self.analyzed_modules:
+            raise ValueError("Invalid affected module count")
+
+        if self.largest_component_size > self.affected_modules:
+            raise ValueError("Invalid largest component size")
+
+        if self.total_findings > self.total_components:
+            raise ValueError("Invalid finding count")
+
+        if self.total_components == 0 and (
+            self.affected_modules
+            or self.largest_component_size
+        ):
+            raise ValueError("Unexpected component statistics")
+
+        return self
+
+
+class CircularDependencyResult(AnalyzerResult):
+    components: list[CircularDependencyComponent] = Field(
+        default_factory=list
+    )
+
+    findings: list[ArchitectureFinding] = Field(
+        default_factory=list
+    )
+
+    statistics: CircularDependencyStatistics = Field(
+        default_factory=CircularDependencyStatistics
+    )
+
+    dependency_graph_incomplete: bool = False
+    analysis_limit_reached: bool = False
+    findings_truncated: bool = False
+
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.components) != self.statistics.total_components:
+            raise ValueError("Invalid component count")
+
+        if len(self.findings) != self.statistics.total_findings:
+            raise ValueError("Invalid finding count")
+
+        affected = set()
+
+        for component in self.components:
+            modules = set(component.modules)
+
+            if affected & modules:
+                raise ValueError(
+                    "Strongly connected components cannot overlap"
+                )
+
+            affected.update(modules)
+
+        if len(affected) != self.statistics.affected_modules:
+            raise ValueError("Invalid affected module count")
+
+        return self
