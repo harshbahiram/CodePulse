@@ -28,6 +28,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.2 verified.** Added recommendation and summary models and their schema tests. Suggested code is bound to a relative path and labeled unverified. Next task is evidence context preparation. Previous checkpoint `371db03`. All 17 targeted tests and all 2188 backend tests passed. Compilation, dependency and diff checks passed.
 
+**Step 7.3 verified.** Added the finding context service and regression tests for tokenized snippets, credential patterns, sensitive paths, source limits and UTF-8 budgets. String literals and comments are excluded from snippets. Redaction remains heuristic for names and free text. Next task is evidence-linked explanations. Previous checkpoint `7bcd412`. All 29 targeted tests and all 2196 backend tests passed. Compilation, dependency and diff checks passed.
+
 ## 2. Existing Technology Stack
 
 ### Backend
