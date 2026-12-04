@@ -290,3 +290,135 @@ class LayerDiscoveryResult(AnalyzerResult):
             raise ValueError("Duplicate module classifications")
 
         return self
+
+class InternalDependencyEdge(BaseModel):
+    source_path: str = Field(min_length=1)
+    target_path: str = Field(min_length=1)
+
+    import_line: int = Field(default=1, ge=1)
+
+
+class LayerDependencyStatistics(BaseModel):
+    total_dependencies: int = Field(default=0, ge=0)
+    evaluated_dependencies: int = Field(default=0, ge=0)
+    skipped_dependencies: int = Field(default=0, ge=0)
+
+    permitted_dependencies: int = Field(default=0, ge=0)
+    violating_dependencies: int = Field(default=0, ge=0)
+
+    total_findings: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_dependencies != (
+            self.evaluated_dependencies
+            + self.skipped_dependencies
+        ):
+            raise ValueError("Invalid dependency statistics")
+
+        if self.evaluated_dependencies != (
+            self.permitted_dependencies
+            + self.violating_dependencies
+        ):
+            raise ValueError("Invalid evaluation statistics")
+
+        if self.total_findings > self.violating_dependencies:
+            raise ValueError("Invalid violation finding count")
+
+        return self
+
+
+class LayerDependencyViolationResult(AnalyzerResult):
+    policy_enabled: bool = False
+
+    findings: list[ArchitectureFinding] = Field(
+        default_factory=list
+    )
+
+    statistics: LayerDependencyStatistics = Field(
+        default_factory=LayerDependencyStatistics
+    )
+
+    dependency_graph_incomplete: bool = False
+    analysis_limit_reached: bool = False
+    findings_truncated: bool = False
+
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.findings) != self.statistics.total_findings:
+            raise ValueError("Invalid finding count")
+
+        if not self.policy_enabled and self.findings:
+            raise ValueError(
+                "Disabled policy cannot generate findings"
+            )
+
+        return self
+
+class InternalDependencyEdge(BaseModel):
+    source_path: str = Field(min_length=1)
+    target_path: str = Field(min_length=1)
+
+    import_line: int = Field(default=1, ge=1)
+
+
+class LayerDependencyStatistics(BaseModel):
+    total_dependencies: int = Field(default=0, ge=0)
+    evaluated_dependencies: int = Field(default=0, ge=0)
+    skipped_dependencies: int = Field(default=0, ge=0)
+
+    permitted_dependencies: int = Field(default=0, ge=0)
+    violating_dependencies: int = Field(default=0, ge=0)
+
+    total_findings: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_dependencies != (
+            self.evaluated_dependencies
+            + self.skipped_dependencies
+        ):
+            raise ValueError("Invalid dependency statistics")
+
+        if self.evaluated_dependencies != (
+            self.permitted_dependencies
+            + self.violating_dependencies
+        ):
+            raise ValueError("Invalid evaluation statistics")
+
+        if self.total_findings > self.violating_dependencies:
+            raise ValueError("Invalid violation finding count")
+
+        return self
+
+
+class LayerDependencyViolationResult(AnalyzerResult):
+    policy_enabled: bool = False
+
+    findings: list[ArchitectureFinding] = Field(
+        default_factory=list
+    )
+
+    statistics: LayerDependencyStatistics = Field(
+        default_factory=LayerDependencyStatistics
+    )
+
+    dependency_graph_incomplete: bool = False
+    analysis_limit_reached: bool = False
+    findings_truncated: bool = False
+
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.findings) != self.statistics.total_findings:
+            raise ValueError("Invalid finding count")
+
+        if not self.policy_enabled and self.findings:
+            raise ValueError(
+                "Disabled policy cannot generate findings"
+            )
+
+        return self

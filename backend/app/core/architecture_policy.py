@@ -247,3 +247,26 @@ ROUTE_RECEIVER_HINTS = frozenset({
     "blueprint",
     "bp",
 })
+
+# Architectural dependency analysis
+LAYER_VIOLATION_RULE_ID = "ARCH-001"
+
+MAX_LAYER_DEPENDENCY_EDGES = 20000
+MAX_LAYER_VIOLATION_FINDINGS = 3000
+
+# Explicit activation prevents imposing one architecture
+# style on every repository.
+DEFAULT_LAYER_POLICY_ENABLED = False
+
+LAYER_CONFIDENCE_RANKS = {
+    "low": 1,
+    "medium": 2,
+    "high": 3,
+}
+
+MIN_LAYER_VIOLATION_CONFIDENCE = "medium"
+
+EXCLUDED_DEPENDENCY_LAYERS = frozenset({
+    "unknown",
+    "test",
+})
