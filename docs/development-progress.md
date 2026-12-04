@@ -30,6 +30,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.3 verified.** Added the finding context service and regression tests for tokenized snippets, credential patterns, sensitive paths, source limits and UTF-8 budgets. String literals and comments are excluded from snippets. Redaction remains heuristic for names and free text. Next task is evidence-linked explanations. Previous checkpoint `7bcd412`. All 29 targeted tests and all 2196 backend tests passed. Compilation, dependency and diff checks passed.
 
+**Step 7.4 verified.** Implemented explanations for four scanner categories in the recommendation engine. Added tests for evidence linkage, fixed instructions, scanner record preservation and unsupported categories. Model prose still requires human review. Next task is fix suggestions. Previous checkpoint `33d4ef5`. All 22 targeted tests and all 2201 backend tests passed. Compilation, dependency and diff checks passed.
+
 ## 2. Existing Technology Stack
 
 ### Backend
