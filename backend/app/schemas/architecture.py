@@ -422,3 +422,212 @@ class LayerDependencyViolationResult(AnalyzerResult):
             )
 
         return self
+
+class ModuleCouplingMetrics(BaseModel):
+    file_path: str = Field(min_length=1)
+
+    afferent_coupling: int = Field(default=0, ge=0)
+    efferent_coupling: int = Field(default=0, ge=0)
+
+    instability: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    incoming_modules: list[str] = Field(
+        default_factory=list
+    )
+
+    outgoing_modules: list[str] = Field(
+        default_factory=list
+    )
+
+    @model_validator(mode="after")
+    def validate_coupling(self):
+        if self.afferent_coupling != len(
+            set(self.incoming_modules)
+        ):
+            raise ValueError("Invalid incoming coupling")
+
+        if self.efferent_coupling != len(
+            set(self.outgoing_modules)
+        ):
+            raise ValueError("Invalid outgoing coupling")
+
+        if len(self.incoming_modules) != len(
+            set(self.incoming_modules)
+        ):
+            raise ValueError("Duplicate incoming modules")
+
+        if len(self.outgoing_modules) != len(
+            set(self.outgoing_modules)
+        ):
+            raise ValueError("Duplicate outgoing modules")
+
+        if (
+            self.file_path in self.incoming_modules
+            or self.file_path in self.outgoing_modules
+        ):
+            raise ValueError("Self dependency is not allowed")
+
+        total = (
+            self.afferent_coupling
+            + self.efferent_coupling
+        )
+
+        expected = (
+            round(self.efferent_coupling / total, 4)
+            if total
+            else None
+        )
+
+        if self.instability != expected:
+            raise ValueError("Invalid instability value")
+
+        return self
+
+
+class ModuleCohesionMetrics(BaseModel):
+    function_count: int = Field(default=0, ge=0)
+
+    analyzed_functions: int = Field(default=0, ge=0)
+
+    total_function_pairs: int = Field(default=0, ge=0)
+    related_function_pairs: int = Field(default=0, ge=0)
+
+    cohesion: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    analysis_limit_reached: bool = False
+
+    @model_validator(mode="after")
+    def validate_cohesion(self):
+        if self.analyzed_functions > self.function_count:
+            raise ValueError("Invalid analyzed function count")
+
+        expected_pairs = (
+            self.analyzed_functions
+            * (self.analyzed_functions - 1)
+            // 2
+        )
+
+        if self.total_function_pairs != expected_pairs:
+            raise ValueError("Invalid function pair count")
+
+        if self.related_function_pairs > self.total_function_pairs:
+            raise ValueError("Invalid related function count")
+
+        expected = (
+            round(
+                self.related_function_pairs
+                / self.total_function_pairs,
+                4,
+            )
+            if self.total_function_pairs
+            else None
+        )
+
+        if self.cohesion != expected:
+            raise ValueError("Invalid cohesion value")
+
+        return self
+
+
+class ModuleMetricsDetail(BaseModel):
+    file_path: str = Field(min_length=1)
+
+    total_lines: int = Field(default=0, ge=0)
+    function_count: int = Field(default=0, ge=0)
+    class_count: int = Field(default=0, ge=0)
+
+    coupling: ModuleCouplingMetrics
+    cohesion: ModuleCohesionMetrics
+
+    god_module_signals: list[str] = Field(
+        default_factory=list
+    )
+
+    @model_validator(mode="after")
+    def validate_module_metrics(self):
+        if self.file_path != self.coupling.file_path:
+            raise ValueError("Module path mismatch")
+
+        return self
+
+
+class ModuleMetricsStatistics(BaseModel):
+    total_candidate_files: int = Field(default=0, ge=0)
+    analyzed_files: int = Field(default=0, ge=0)
+    skipped_files: int = Field(default=0, ge=0)
+    failed_files: int = Field(default=0, ge=0)
+
+    high_incoming_modules: int = Field(default=0, ge=0)
+    high_outgoing_modules: int = Field(default=0, ge=0)
+    low_cohesion_modules: int = Field(default=0, ge=0)
+    god_modules: int = Field(default=0, ge=0)
+
+    total_findings: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_statistics(self):
+        if self.total_candidate_files != (
+            self.analyzed_files
+            + self.skipped_files
+            + self.failed_files
+        ):
+            raise ValueError("Invalid module statistics")
+
+        counts = (
+            self.high_incoming_modules,
+            self.high_outgoing_modules,
+            self.low_cohesion_modules,
+            self.god_modules,
+        )
+
+        if any(count > self.analyzed_files for count in counts):
+            raise ValueError("Invalid metric counts")
+
+        if self.total_findings > sum(counts):
+            raise ValueError("Invalid finding count")
+
+        return self
+
+
+class ModuleMetricsResult(AnalyzerResult):
+    modules: list[ModuleMetricsDetail] = Field(
+        default_factory=list
+    )
+
+    findings: list[ArchitectureFinding] = Field(
+        default_factory=list
+    )
+
+    statistics: ModuleMetricsStatistics = Field(
+        default_factory=ModuleMetricsStatistics
+    )
+
+    tree_truncated: bool = False
+    dependency_graph_incomplete: bool = False
+    analysis_limit_reached: bool = False
+    findings_truncated: bool = False
+
+    duration_ms: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_result(self):
+        if len(self.modules) != self.statistics.analyzed_files:
+            raise ValueError("Invalid module count")
+
+        if len(self.findings) != self.statistics.total_findings:
+            raise ValueError("Invalid finding count")
+
+        paths = [module.file_path for module in self.modules]
+
+        if len(paths) != len(set(paths)):
+            raise ValueError("Duplicate module metrics")
+
+        return self

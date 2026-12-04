@@ -270,3 +270,36 @@ EXCLUDED_DEPENDENCY_LAYERS = frozenset({
     "unknown",
     "test",
 })
+
+# Module coupling and cohesion policies
+
+HIGH_AFFERENT_COUPLING_THRESHOLD = 15
+HIGH_EFFERENT_COUPLING_THRESHOLD = 10
+
+MIN_COHESION_FUNCTIONS = 4
+MAX_COHESION_FUNCTIONS = 100
+LOW_MODULE_COHESION_THRESHOLD = 0.20
+
+GOD_MODULE_MIN_LINES = 500
+GOD_MODULE_MIN_FUNCTIONS = 20
+GOD_MODULE_MIN_CLASSES = 8
+GOD_MODULE_MIN_SIGNALS = 3
+
+MAX_MODULE_METRIC_FINDINGS = 3000
+
+MODULE_METRIC_RULE_IDS = frozenset({
+    "ARCH-002",
+    "ARCH-003",
+    "ARCH-004",
+    "ARCH-005",
+})
+
+MODULE_METRIC_EXCLUDED_DIRECTORIES = frozenset({
+    "tests",
+    "test",
+    "migrations",
+    "alembic",
+    "generated",
+    "vendor",
+    "third_party",
+})
