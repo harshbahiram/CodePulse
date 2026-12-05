@@ -42,6 +42,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.9 verified.** Added end-to-end API-to-provider integration tests using mocked HTTP and synthetic repository content. The tests verify source redaction, evidence identity and summaries without credentials. Updated the remaining plan and created `docs/phase-7-summary.md`. All 44 Phase 7 tests and all 2,215 backend tests passed. Compilation, dependency and diff checks passed. Live Gemini remains unverified. Next task is Step 8.1, database architecture. Previous checkpoint `2061a04`.
 
+**Step 8.1 verified.** Added SQLAlchemy audit models, an Alembic environment and the initial migration. Verified schema parity, repeat upgrades and cross-repository snapshot constraints in a disposable database. Applied the additive migration to the previously empty configured PostgreSQL database. Alembic reports `0001_audit (head)` with no pending operations. Five focused and all 2,217 backend tests passed. Compilation, pip check and diff checks passed. Next task is authentication and resource ownership. Previous checkpoint `23200b4`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
