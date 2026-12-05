@@ -115,11 +115,15 @@ class SecurityAnalysisOrchestrator:
         coverage_adapter,
         context,
         discovery_complete,
+        parsed=None,
     ):
 
         try:
 
-            result = scanner.analyze(context)
+            if parsed is not None and scanner_type == SecurityScannerType.CUSTOM_AST:
+                result = scanner.analyze_parsed(*parsed)
+            else:
+                result = scanner.analyze(context)
 
             if not isinstance(result, AnalyzerResult):
 
@@ -229,6 +233,7 @@ class SecurityAnalysisOrchestrator:
         context: RepositoryContext,
         *,
         retrieval_incomplete=False,
+        parsed=None,
     ) -> SecurityPipelineResult:
 
         started = perf_counter()
@@ -275,6 +280,7 @@ class SecurityAnalysisOrchestrator:
                 coverage_adapter=adapter,
                 context=context,
                 discovery_complete=discovery_complete,
+                parsed=parsed,
             )
 
             results[scanner_type] = result

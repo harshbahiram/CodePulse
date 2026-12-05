@@ -132,7 +132,9 @@ class IntelligenceOrchestrator:
 
     def analyze(
         self,
-        context: RepositoryContext
+        context: RepositoryContext,
+        *,
+        parsed=None,
     ) -> IntelligenceAnalyzerReports:
 
         language = self._run_safely(
@@ -208,9 +210,7 @@ class IntelligenceOrchestrator:
         try:
 
             ast_report, parsed_files = (
-                self.ast_analyzer.analyze_with_trees(
-                    context
-                )
+                parsed if parsed is not None else self.ast_analyzer.analyze_with_trees(context)
             )
 
         except Exception as exc:

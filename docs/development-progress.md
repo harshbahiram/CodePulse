@@ -46,6 +46,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.2 verified.** Added account registration, login, rotating refresh cookies, revocation, expiry, current-user lookup and the owner-scoped scan lookup. Passwords use pwdlib Argon2id. Access and refresh secrets are random and only their digests are persisted. Authentication tests cover replay, logout, duplicate registration, expired sessions and validation redaction. All eight targeted and 2,220 backend tests passed. Compilation, pip check and diff checks passed. Next task is Step 8.3, shared scan orchestration. Previous checkpoint `f560ed4`.
 
+**Step 8.3 verified.** Added scan options and a unified pipeline. Adapted retrieval limits, intelligence and security inputs to reuse parsed files. All five analyzers share one retrieval and Python AST pass. The pipeline aggregates scores, isolates analyzer failures and optionally requests a summary and up to three fixes. Forty-seven focused tests and all 2,223 backend tests passed. Compilation, dependency and diff checks passed. Next task is background processing. Previous checkpoint `42d8e43`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

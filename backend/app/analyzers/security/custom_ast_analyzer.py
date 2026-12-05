@@ -102,11 +102,13 @@ class CustomASTSecurityAnalyzer:
         context: RepositoryContext,
     ) -> SecurityAnalysisResult:
 
-        started = perf_counter()
-
         ast_report, parsed_files = (
             self.ast_analyzer.analyze_with_trees(context)
         )
+        return self.analyze_parsed(ast_report, parsed_files)
+
+    def analyze_parsed(self, ast_report, parsed_files) -> SecurityAnalysisResult:
+        started = perf_counter()
 
         warnings = list(ast_report.warnings)
 
