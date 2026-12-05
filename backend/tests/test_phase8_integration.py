@@ -1,0 +1,67 @@
+from contextlib import nullcontext
+from uuid import uuid4
+
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.orm import sessionmaker
+
+from app.database.connection import engine, get_db
+from app.main import app
+from app.services.scan_queue import claim
+from app.worker import execute_job
+from test_authentication import account
+from test_intelligence_integration import FILES, REPOSITORY_URL, github_client
+
+
+def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request):
+    # PostgreSQL supports transactional DDL. All objects live in a unique schema
+    # and disappear when the enclosing transaction rolls back, including on failures.
+    monkeypatch.setitem(FILES, "app/job.py", "import time\nasync def job(): time.sleep(1)")
+    github = request.getfixturevalue("github_client")
+    with engine.connect() as conn:
+        outer = conn.begin()
+        schema = "codepulse_test_" + uuid4().hex
+        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+        conn.execute(text(f'SET LOCAL search_path TO "{schema}"'))
+        cfg = Config("alembic.ini")
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "head")
+        sessions = sessionmaker(conn, join_transaction_mode="create_savepoint")
+        def connect():
+            with sessions() as db:
+                yield db
+        app.dependency_overrides[get_db] = connect
+        try:
+            with TestClient(app) as client:
+                headers = account(client)
+                body = {"repository_url": REPOSITORY_URL, "options": {"categories": ["performance"]}}
+                ids = []
+                for _ in range(2):
+                    queued = client.post("/api/v1/scans", headers=headers, json=body)
+                    assert queued.status_code == 202
+                    scan_id = queued.json()["id"]
+                    with sessions() as db:
+                        lease = claim(db)
+                    assert lease.scan_id == scan_id
+                    execute_job(lease, sessions, lambda: nullcontext(github))
+                    ids.append(scan_id)
+                url = "/api/v1/scans/" + ids[-1]
+                report = client.get(url + "/report", headers=headers).json()
+                assert report["scan"]["status"] == "partial"
+                assert "performance" in report["assessments"]
+                rows = client.get(url + "/findings?search=PERF-018", headers=headers).json()
+                assert rows["total"] == 1 and rows["items"][0]["rule_id"] == "PERF-018"
+                comparison = client.get(url + "/compare/" + ids[0], headers=headers).json()
+                assert comparison["persistent"][0]["current"] == rows["items"][0]["fingerprint"]
+                for fmt in ["csv", "json", "pdf"]:
+                    response = client.get(url + "/export/" + fmt, headers=headers)
+                    assert response.status_code == 200 and response.content
+                    assert fmt in response.headers["Content-Disposition"]
+                other = account(client, "other@example.test")
+                assert client.get(url + "/export/json", headers=other).status_code == 404
+                assert client.get(url + "/compare/" + ids[0], headers=other).status_code == 404
+        finally:
+            app.dependency_overrides.pop(get_db)
+            outer.rollback()
