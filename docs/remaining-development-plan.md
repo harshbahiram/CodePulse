@@ -8,6 +8,10 @@ The backend has repository retrieval and intelligence, quality and security APIs
 
 The initial backend run had 17 collection errors from the host's release-mode DEBUG setting. With a boolean setting and access to pytest's temporary directory, all 2,132 existing tests passed. The settings fix and four regression cases bring this to 2,136 passes. Bandit 1.9.4 was installed locally but missing from requirements. Compilation, dependency checks, frontend lint and the production build passed.
 
+## Verified checkpoints, 5 December 2026
+
+Phase 6 and Phase 7 passed their backend integration suites. Verified capabilities include the two scored static-analysis endpoints and the three AI endpoints, with mock-based provider verification. The latest full run passed 2,215 tests. The next implementation checkpoint is Step 8.1, database models and migrations. The table below retains the original acceptance criteria.
+
 ## Remaining work and acceptance criteria
 
 | Step | Work and verification |

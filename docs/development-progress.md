@@ -40,6 +40,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.8 verified.** Added three AI endpoints under `/api/v1/repositories/ai`, registered them with FastAPI and added API regressions. The server resolves findings against a verified snapshot and caches successful results for ten minutes. Explicit regeneration bypasses the cache. Each process admits 20 uncached requests per minute. All 15 targeted tests and all 2,213 backend tests passed. Compilation, dependency and diff checks passed. Next task is Phase 7 integration testing. Previous checkpoint `34c88ea`.
 
+**Step 7.9 verified.** Added end-to-end API-to-provider integration tests using mocked HTTP and synthetic repository content. The tests verify source redaction, evidence identity and summaries without credentials. Updated the remaining plan and created `docs/phase-7-summary.md`. All 44 Phase 7 tests and all 2,215 backend tests passed. Compilation, dependency and diff checks passed. Live Gemini remains unverified. Next task is Step 8.1, database architecture. Previous checkpoint `2061a04`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
