@@ -36,6 +36,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.6 verified, 5 December 2026.** Added deterministic prioritization in `finding_priority.py` and ranking regressions in `test_finding_priority.py`. Ordering considers severity, confidence, category, importing modules, related locations, evidence and estimated effort. Six focused tests and all 2,206 backend tests passed. Compilation, pip check and diff checks passed. Effort is optional. Next task is Step 7.7, the repository executive summary. Previous checkpoint `e0e022b`.
 
+**Step 7.7 verified.** Added `executive_summary.py` and its tests. The summary records source coverage and severity counts, selects up to 12 findings across represented categories and checks every cited fingerprint. Empty input and provider failures retain a deterministic report. All 13 focused and 2,209 backend tests passed. Compilation, pip check and diff checks passed. Next task is Step 7.8, the AI API. Previous checkpoint `f87c8bf`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
