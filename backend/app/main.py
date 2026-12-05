@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.api.routes.health import router as health_router
+from app.api.routes.advice import router as advice_router
 from app.api.routes.repositories import router as repository_router
 from app.api.exception_handlers import (
     register_exception_handlers
@@ -41,6 +42,8 @@ app.include_router(
     repository_router,
     prefix=settings.API_V1_PREFIX
 )
+
+app.include_router(advice_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

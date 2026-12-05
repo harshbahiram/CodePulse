@@ -38,6 +38,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.7 verified.** Added `executive_summary.py` and its tests. The summary records source coverage and severity counts, selects up to 12 findings across represented categories and checks every cited fingerprint. Empty input and provider failures retain a deterministic report. All 13 focused and 2,209 backend tests passed. Compilation, pip check and diff checks passed. Next task is Step 7.8, the AI API. Previous checkpoint `f87c8bf`.
 
+**Step 7.8 verified.** Added three AI endpoints under `/api/v1/repositories/ai`, registered them with FastAPI and added API regressions. The server resolves findings against a verified snapshot and caches successful results for ten minutes. Explicit regeneration bypasses the cache. Each process admits 20 uncached requests per minute. All 15 targeted tests and all 2,213 backend tests passed. Compilation, dependency and diff checks passed. Next task is Phase 7 integration testing. Previous checkpoint `34c88ea`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
