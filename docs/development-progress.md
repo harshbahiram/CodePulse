@@ -48,6 +48,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.3 verified.** Added scan options and a unified pipeline. Adapted retrieval limits, intelligence and security inputs to reuse parsed files. All five analyzers share one retrieval and Python AST pass. The pipeline aggregates scores, isolates analyzer failures and optionally requests a summary and up to three fixes. Forty-seven focused tests and all 2,223 backend tests passed. Compilation, dependency and diff checks passed. Next task is background processing. Previous checkpoint `42d8e43`.
 
+**Step 8.4 queue checkpoint.** Added PostgreSQL job claims, attempt-specific leases, bounded retries, cooperative cancellation and timeout recovery. Using the existing PostgreSQL database keeps queue state and subsequent report writes in one transaction domain. New tests verify stale workers cannot update a replacement job. Seven focused and all 2,225 backend tests passed. Compilation, dependency and diff checks passed. The executable worker and its transactional result writer are next. Previous checkpoint `b7aa46b`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
