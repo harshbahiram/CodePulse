@@ -1,0 +1,150 @@
+from datetime import datetime, timezone
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from sqlalchemy import asc, case, desc, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
+from app.models.audit import (
+    AnalyzerExecution, Repository, Scan, ScanAssessment, ScanFinding, ScanRecommendation, Snapshot, User, utcnow,
+)
+from app.schemas.finding import FindingCategory, FindingSeverity
+from app.schemas.scan import ScanRequest
+from app.services.authentication import current_user, owned_scan
+from app.services.scan_queue import cancel, TERMINAL
+from app.utils.github_url import parse_github_url
+
+
+router = APIRouter(prefix="/scans", tags=["Scans"])
+Database = Annotated[Session, Depends(get_db)]
+Owner = Annotated[User, Depends(current_user)]
+Limit = Annotated[int, Query(ge=1, le=100)]
+Offset = Annotated[int, Query(ge=0)]
+Status = Literal["queued", "running", "completed", "partial", "failed", "cancelled"]
+
+
+def scan_info(scan, repo):
+    def utc(value):
+        return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
+    started = utc(scan.started_at)
+    finished = utc(scan.finished_at)
+    return dict(id=scan.id, repository_id=repo.id, repository=repo.full_name, repository_url=repo.url,
+                status=scan.status, stage=scan.stage, progress=scan.progress, options=scan.options,
+                created_at=utc(scan.created_at), started_at=started, finished_at=finished,
+                elapsed_seconds=max(0, ((finished or utcnow()) - started).total_seconds()) if started else 0,
+                error_code=scan.error_code, report_version=scan.report_version)
+
+
+def page(db, query, offset, limit, render):
+    count = db.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
+    return {"total": count, "offset": offset, "limit": limit,
+            "items": [render(row) for row in db.execute(query.offset(offset).limit(limit))]}
+
+
+@router.post("", status_code=202)
+def create_scan(request: ScanRequest, db: Database, user: Owner,
+                idempotency_key: Annotated[str | None, Header(min_length=1, max_length=100)] = None):
+    name = parse_github_url(str(request.repository_url)).full_name.lower()
+    options = request.model_dump(mode="json")
+    options["repository_url"] = f"https://github.com/{name}"
+    # The per-owner lock serializes concurrent repository creation and idempotency checks.
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update())
+    repo = db.scalar(select(Repository).where(Repository.owner_id == user.id, Repository.full_name == name))
+    if repo is None:
+        repo = Repository(owner_id=user.id, full_name=name, url=options["repository_url"])
+        db.add(repo)
+        db.flush()
+    if idempotency_key:
+        existing = db.scalar(select(Scan).where(Scan.repository_id == repo.id, Scan.request_key == idempotency_key))
+        if existing:
+            if existing.options != options:
+                raise HTTPException(409, "Idempotency key already used for different scan options")
+            return scan_info(existing, repo)
+    scan = Scan(repository_id=repo.id, request_key=idempotency_key, options=options)
+    db.add(scan)
+    db.commit()
+    return scan_info(scan, repo)
+
+
+@router.get("")
+def history(db: Database, user: Owner, limit: Limit = 25, offset: Offset = 0,
+            status: Status | None = None, repository: str | None = None,
+            since: datetime | None = None, until: datetime | None = None,
+            order: Literal["newest", "oldest"] = "newest"):
+    query = select(Scan, Repository).join(Repository).where(Repository.owner_id == user.id)
+    if status:
+        query = query.where(Scan.status == status)
+    if repository:
+        query = query.where(Repository.full_name == repository.casefold())
+    if since:
+        query = query.where(Scan.created_at >= since)
+    if until:
+        query = query.where(Scan.created_at <= until)
+    direction = desc if order == "newest" else asc
+    return page(db, query.order_by(direction(Scan.created_at), direction(Scan.id)),
+                offset, limit, lambda row: scan_info(*row))
+
+
+@router.get("/{scan_id}")
+@router.get("/{scan_id}/status")
+def scan_status(scan_id: str, db: Database, user: Owner):
+    scan = owned_scan(db, user.id, scan_id)
+    return scan_info(scan, db.get(Repository, scan.repository_id))
+
+
+@router.post("/{scan_id}/cancel")
+def cancel_scan(scan_id: str, db: Database, user: Owner):
+    scan = owned_scan(db, user.id, scan_id)
+    cancel(db, scan.id)
+    return scan_info(scan, db.get(Repository, scan.repository_id))
+
+
+def persisted_report(db, scan):
+    if not scan.snapshot_id:
+        raise HTTPException(409, "Scan report unavailable")
+    snapshot = db.get(Snapshot, scan.snapshot_id)
+    executions = db.scalars(select(AnalyzerExecution).where(AnalyzerExecution.scan_id == scan.id)
+                            .order_by(AnalyzerExecution.name))
+    summaries = db.scalars(select(ScanAssessment).where(ScanAssessment.scan_id == scan.id))
+    severity = db.execute(select(ScanFinding.severity, func.count()).where(ScanFinding.scan_id == scan.id)
+                          .group_by(ScanFinding.severity))
+    return {"scan": scan_info(scan, db.get(Repository, scan.repository_id)), "snapshot": snapshot.details,
+            "analyzers": {r.name: {"status": r.status, "duration_ms": r.duration_ms, "result": r.result}
+                          for r in executions}, "assessments": {a.category: a.details for a in summaries},
+            "severity_counts": dict(severity.all())}
+
+
+@router.get("/{scan_id}/report")
+def report(scan_id: str, db: Database, user: Owner):
+    return persisted_report(db, owned_scan(db, user.id, scan_id))
+
+
+@router.get("/{scan_id}/findings")
+def findings(scan_id: str, db: Database, user: Owner, limit: Limit = 25, offset: Offset = 0,
+             severity: FindingSeverity | None = None, category: FindingCategory | None = None,
+             path: str | None = None, search: Annotated[str | None, Query(max_length=150)] = None):
+    owned_scan(db, user.id, scan_id)
+    query = select(ScanFinding).where(ScanFinding.scan_id == scan_id)
+    if severity:
+        query = query.where(ScanFinding.severity == severity.value)
+    if category:
+        query = query.where(ScanFinding.category == category.value)
+    if path:
+        query = query.where(ScanFinding.path == path)
+    if search:
+        query = query.where(ScanFinding.rule_id.icontains(search, autoescape=True)
+                            | ScanFinding.path.icontains(search, autoescape=True)
+                            | ScanFinding.details["title"].as_string().icontains(search, autoescape=True))
+    rank = case({s.value: i for i, s in enumerate(FindingSeverity)}, value=ScanFinding.severity, else_=5)
+    query = query.order_by(rank, ScanFinding.path, ScanFinding.fingerprint)
+    return page(db, query, offset, limit, lambda row: row[0].details)
+
+
+@router.get("/{scan_id}/recommendations")
+def recommendations(scan_id: str, db: Database, user: Owner):
+    owned_scan(db, user.id, scan_id)
+    items = db.scalars(select(ScanRecommendation).where(ScanRecommendation.scan_id == scan_id)
+                       .order_by(ScanRecommendation.created_at, ScanRecommendation.id))
+    return {"items": [{"kind": r.kind, "fingerprint": r.fingerprint, "details": r.details} for r in items]}

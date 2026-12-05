@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.api.routes.health import router as health_router
 from app.api.routes.advice import router as advice_router
 from app.api.routes.auth import router as auth_router
+from app.api.routes.scans import router as scan_router
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
@@ -49,6 +50,7 @@ app.include_router(
 
 app.include_router(advice_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
+app.include_router(scan_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.exception_handler(RequestValidationError)

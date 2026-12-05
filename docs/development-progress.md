@@ -52,6 +52,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Steps 8.4–8.5 verified.** Added the supervised worker executable, transaction-fenced result storage and worker integration tests. A publication fault exposed a SQLite savepoint that retained a snapshot after rollback. Serializing snapshot creation with the repository lock keeps the entire publication in one transaction. Repeated execution cannot republish a finished job. Seven focused tests and all 2,227 backend tests passed. Compilation, dependency and diff checks passed. Next task is the authenticated scan API. Previous checkpoint `0ab07b4`.
 
+**Step 8.6 verified.** Added authenticated submission, history, status, report, findings, recommendations and cancellation routes. Submission supports idempotency keys and only queues work. Every artifact lookup enforces repository ownership. Added tests for duplicate submission, scope, malformed options and pagination. Eight focused and all 2,230 backend tests passed. Compilation, dependency and diff checks passed. Next task is scan history comparison. Previous checkpoint `a4eae1d`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
