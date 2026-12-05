@@ -34,6 +34,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 7.5 verified.** Added fix generation and regression cases for file identity and sensitive-file exclusions. Suggestions carry explicit unverified status, alternatives and verification steps. Next task is deterministic finding prioritization. Previous checkpoint `1ddd6e3`. All 17 targeted tests and all 2204 backend tests passed. Compilation, dependency and diff checks passed.
 
+**Step 7.6 verified, 5 December 2026.** Added deterministic prioritization in `finding_priority.py` and ranking regressions in `test_finding_priority.py`. Ordering considers severity, confidence, category, importing modules, related locations, evidence and estimated effort. Six focused tests and all 2,206 backend tests passed. Compilation, pip check and diff checks passed. Effort is optional. Next task is Step 7.7, the repository executive summary. Previous checkpoint `e0e022b`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
