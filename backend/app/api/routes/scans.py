@@ -3,7 +3,6 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import asc, case, desc, func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
@@ -13,7 +12,8 @@ from app.models.audit import (
 from app.schemas.finding import FindingCategory, FindingSeverity
 from app.schemas.scan import ScanRequest
 from app.services.authentication import current_user, owned_scan
-from app.services.scan_queue import cancel, TERMINAL
+from app.services.scan_queue import cancel
+from app.services.scan_comparison import compare_findings
 from app.utils.github_url import parse_github_url
 
 
@@ -148,3 +148,26 @@ def recommendations(scan_id: str, db: Database, user: Owner):
     items = db.scalars(select(ScanRecommendation).where(ScanRecommendation.scan_id == scan_id)
                        .order_by(ScanRecommendation.created_at, ScanRecommendation.id))
     return {"items": [{"kind": r.kind, "fingerprint": r.fingerprint, "details": r.details} for r in items]}
+
+
+@router.get("/{scan_id}/compare/{previous_id}")
+def compare(scan_id: str, previous_id: str, db: Database, user: Owner):
+    current = owned_scan(db, user.id, scan_id)
+    previous = owned_scan(db, user.id, previous_id)
+    if current.repository_id != previous.repository_id or current.id == previous.id:
+        raise HTTPException(422, "Select two scans of the same repository")
+    if previous.created_at > current.created_at:
+        raise HTTPException(422, "Comparison baseline must be the earlier scan")
+    reports = [persisted_report(db, s) for s in (previous, current)]
+    old, new = reports
+    complete = {k for k, v in new["analyzers"].items() if v["status"] == "success"}
+    if not current.options.get("options", {}).get("layer_policy_enabled"):
+        complete.discard("architecture")
+    rows = [list(db.scalars(select(ScanFinding.details).where(ScanFinding.scan_id == s.id)))
+            for s in (previous, current)]
+    result = compare_findings(*rows, analyzed_paths=set(new["analyzers"]["retrieval"]["result"]["parsed_paths"]),
+                              complete_categories=complete)
+    result["commits"] = [r["snapshot"]["commit"]["sha"] for r in reports]
+    result["assessments"] = {k: {"previous": old["assessments"].get(k), "current": new["assessments"].get(k)}
+                             for k in sorted(old["assessments"].keys() | new["assessments"].keys())}
+    return result

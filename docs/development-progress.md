@@ -54,6 +54,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.6 verified.** Added authenticated submission, history, status, report, findings, recommendations and cancellation routes. Submission supports idempotency keys and only queues work. Every artifact lookup enforces repository ownership. Added tests for duplicate submission, scope, malformed options and pagination. Eight focused and all 2,230 backend tests passed. Compilation, dependency and diff checks passed. Next task is scan history comparison. Previous checkpoint `a4eae1d`.
 
+**Step 8.7 verified.** Added an owner-scoped same-repository comparison endpoint and tests for line movement, severity changes, ambiguous matches and incomplete coverage. Results include commit SHAs, before/after category assessments and unverified disappearances. Seven targeted tests and all 2,232 backend tests passed. Compilation, pip check and diff checks passed. Next task is report export. Previous checkpoint `80ddf8a`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
