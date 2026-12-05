@@ -4,6 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.routes.health import router as health_router
 from app.api.routes.advice import router as advice_router
+from app.api.routes.auth import router as auth_router
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from app.api.routes.repositories import router as repository_router
 from app.api.exception_handlers import (
     register_exception_handlers
@@ -27,7 +31,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173"
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"]
 )
@@ -44,6 +48,14 @@ app.include_router(
 )
 
 app.include_router(advice_router, prefix=settings.API_V1_PREFIX)
+app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    if request.url.path.startswith(f"{settings.API_V1_PREFIX}/auth/"):
+        return JSONResponse({"detail": "Invalid account details"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.get("/")

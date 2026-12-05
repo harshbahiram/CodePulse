@@ -44,6 +44,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.1 verified.** Added SQLAlchemy audit models, an Alembic environment and the initial migration. Verified schema parity, repeat upgrades and cross-repository snapshot constraints in a disposable database. Applied the additive migration to the previously empty configured PostgreSQL database. Alembic reports `0001_audit (head)` with no pending operations. Five focused and all 2,217 backend tests passed. Compilation, pip check and diff checks passed. Next task is authentication and resource ownership. Previous checkpoint `23200b4`.
 
+**Step 8.2 verified.** Added account registration, login, rotating refresh cookies, revocation, expiry, current-user lookup and the owner-scoped scan lookup. Passwords use pwdlib Argon2id. Access and refresh secrets are random and only their digests are persisted. Authentication tests cover replay, logout, duplicate registration, expired sessions and validation redaction. All eight targeted and 2,220 backend tests passed. Compilation, pip check and diff checks passed. Next task is Step 8.3, shared scan orchestration. Previous checkpoint `f560ed4`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
