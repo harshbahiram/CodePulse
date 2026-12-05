@@ -56,6 +56,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.7 verified.** Added an owner-scoped same-repository comparison endpoint and tests for line movement, severity changes, ambiguous matches and incomplete coverage. Results include commit SHAs, before/after category assessments and unverified disappearances. Seven targeted tests and all 2,232 backend tests passed. Compilation, pip check and diff checks passed. Next task is report export. Previous checkpoint `80ddf8a`.
 
+**Step 8.8 verified.** Added owner-scoped JSON, CSV and PDF exports, ReportLab and PDF parsing tests. CSV neutralizes formula prefixes. PDF includes coverage, scores, suggestions and the leading 100 findings; JSON and CSV include all retained findings. Rendered the sample PDF with Poppler and inspected its layout. Seven focused and all 2,234 backend tests passed. Compilation, dependency and diff checks passed. Next task is Phase 8 integration verification. Previous checkpoint `3e6f5a5`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

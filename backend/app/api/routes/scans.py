@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from sqlalchemy import asc, case, desc, func, select
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ from app.schemas.scan import ScanRequest
 from app.services.authentication import current_user, owned_scan
 from app.services.scan_queue import cancel
 from app.services.scan_comparison import compare_findings
+from app.services.report_export import export_data, render_export
 from app.utils.github_url import parse_github_url
 
 
@@ -171,3 +172,18 @@ def compare(scan_id: str, previous_id: str, db: Database, user: Owner):
     result["assessments"] = {k: {"previous": old["assessments"].get(k), "current": new["assessments"].get(k)}
                              for k in sorted(old["assessments"].keys() | new["assessments"].keys())}
     return result
+
+
+@router.get("/{scan_id}/export/{format}")
+def export(scan_id: str, format: Literal["pdf", "json", "csv"], db: Database, user: Owner):
+    scan = owned_scan(db, user.id, scan_id)
+    report = persisted_report(db, scan)
+    rank = case({s.value: i for i, s in enumerate(FindingSeverity)}, value=ScanFinding.severity, else_=5)
+    rows = db.scalars(select(ScanFinding.details).where(ScanFinding.scan_id == scan_id)
+                      .order_by(rank, ScanFinding.path, ScanFinding.fingerprint))
+    advice = db.scalars(select(ScanRecommendation).where(ScanRecommendation.scan_id == scan_id)
+                        .order_by(ScanRecommendation.created_at, ScanRecommendation.id)).all()
+    body, media_type = render_export(export_data(report, rows, advice), format)
+    return Response(body, media_type=media_type, headers={
+        "Content-Disposition": f'attachment; filename="codepulse-{scan.id}.{format}"',
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
