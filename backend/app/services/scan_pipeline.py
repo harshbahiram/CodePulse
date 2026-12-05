@@ -84,8 +84,10 @@ class ScanPipeline:
     def run(self, request: ScanRequest, progress=lambda stage, percent: None) -> ScanResult:
         progress("retrieval", 2)
         options = request.options
+        started = perf_counter()
         build = self.contexts.build_context(str(request.repository_url), request.branch,
                                             max_files=options.max_files, max_bytes=options.max_bytes)
+        retrieval_ms = round((perf_counter() - started) * 1000, 2)
         session = StaticAnalysisSession(build)
         sections = {}
         for index, name in enumerate(options.categories):
@@ -123,6 +125,7 @@ class ScanPipeline:
             status = "partial"
         progress("persisting", 95)
         retrieval = build.statistics.model_dump(mode="json")
+        retrieval["duration_ms"] = retrieval_ms
         retrieval["tree_truncated"] = build.context.tree.truncated
         retrieval["tree"] = [e.path for e in build.context.tree.entries]
         retrieval["parsed_paths"] = sorted(session.files)
