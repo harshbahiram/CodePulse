@@ -70,6 +70,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.4 verified.** Added repository and branch validation, category and layer-policy selection, optional AI and idempotent retry of unchanged scan submissions. Seven frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is live progress. Previous checkpoint `df4f2b9`.
 
+**Step 9.5 verified.** Connected live progress to worker status with non-overlapping polling, elapsed time, analyzer stages, terminal outcomes and cancellation. Navigating away aborts polling. Nine frontend tests and 2,235 backend tests passed including isolated PostgreSQL coverage. Lint, build, compilation, dependency and diff checks passed. Next task is report overview. Previous checkpoint `5b3650a`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

@@ -50,6 +50,8 @@ def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, t
                     ids.append(scan_id)
                 url = "/api/v1/scans/" + ids[-1]
                 report = client.get(url + "/report", headers=headers).json()
+                status = client.get(url + "/status", headers=headers).json()
+                assert status["report_available"] and status["analyzer_statuses"]["performance"] == report["analyzers"]["performance"]["status"]
                 assert report["scan"]["status"] == "partial"
                 assert "performance" in report["assessments"]
                 rows = client.get(url + "/findings?search=PERF-018", headers=headers).json()

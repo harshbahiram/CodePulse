@@ -35,7 +35,7 @@ def scan_info(scan, repo):
                 status=scan.status, stage=scan.stage, progress=scan.progress, options=scan.options,
                 created_at=utc(scan.created_at), started_at=started, finished_at=finished,
                 elapsed_seconds=max(0, ((finished or utcnow()) - started).total_seconds()) if started else 0,
-                error_code=scan.error_code, report_version=scan.report_version)
+                error_code=scan.error_code, report_version=scan.report_version, report_available=bool(scan.snapshot_id))
 
 
 def page(db, query, offset, limit, render):
@@ -141,7 +141,11 @@ def overview(db: Database, user: Owner):
 @router.get("/{scan_id}/status")
 def scan_status(scan_id: str, db: Database, user: Owner):
     scan = owned_scan(db, user.id, scan_id)
-    return scan_info(scan, db.get(Repository, scan.repository_id))
+    result = scan_info(scan, db.get(Repository, scan.repository_id))
+    if scan.snapshot_id:
+        result["analyzer_statuses"] = dict(db.execute(select(AnalyzerExecution.name, AnalyzerExecution.status)
+                                           .where(AnalyzerExecution.scan_id == scan.id)).all())
+    return result
 
 
 @router.post("/{scan_id}/cancel")
