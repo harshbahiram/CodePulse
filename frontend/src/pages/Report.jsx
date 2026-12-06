@@ -12,6 +12,7 @@ export default function Report() {
     <span className={"badge "+report.scan.status}>{report.scan.status}</span></header>
     <p className="muted mono">{report.snapshot.branch.name} · {report.snapshot.commit.sha}</p>
     <nav className="report-nav" aria-label="Report sections"><NavLink end to={base+"/report"}>Summary</NavLink>
-      <NavLink to={base+"/report/intelligence"}>Intelligence</NavLink></nav>
+      <NavLink to={base+"/report/intelligence"}>Intelligence</NavLink>
+      <NavLink to={base+"/report/quality"}>Code quality</NavLink></nav>
     <Outlet context={{report,base}}/></>;
 }

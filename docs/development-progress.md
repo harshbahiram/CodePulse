@@ -76,6 +76,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.7 verified.** Added searchable folder navigation, language and framework results, package manifests, entry points, modules, symbols, statistics and paginated dependency edges. Eleven frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is the quality report. Previous checkpoint `354e8b8`.
 
+**Step 9.8 verified.** Added maintainability and complexity metrics, scoring, paginated findings, scanner fixes and server-side file, severity and text filters. Twelve frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is the security report. Previous checkpoint `241b07f`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
