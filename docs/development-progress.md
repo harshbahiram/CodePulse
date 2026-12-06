@@ -72,6 +72,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.5 verified.** Connected live progress to worker status with non-overlapping polling, elapsed time, analyzer stages, terminal outcomes and cancellation. Navigating away aborts polling. Nine frontend tests and 2,235 backend tests passed including isolated PostgreSQL coverage. Lint, build, compilation, dependency and diff checks passed. Next task is report overview. Previous checkpoint `5b3650a`.
 
+**Step 9.6 verified.** Report overview shows the saved branch and SHA, category scores, severity, coverage and saved executive summary. Overall health is explicitly an average of available scores and marked provisional when incomplete. Ten frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is repository intelligence. Previous checkpoint `ed582ca`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

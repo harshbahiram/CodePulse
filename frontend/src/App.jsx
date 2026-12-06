@@ -2,6 +2,8 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import NewScan from "./pages/NewScan";
 import Progress from "./pages/Progress";
+import Report from "./pages/Report";
+import ReportOverview from "./pages/ReportOverview";
 import Shell from "./components/Shell";
 import Guard from "./components/Guard";
 import Account from "./pages/Account";
@@ -16,6 +18,7 @@ export default function App() {
     <Route index element={<Dashboard />} />
     <Route path="scans/new" element={<NewScan />} />
     <Route path="scans/:id" element={<Progress />} />
+    <Route path="scans/:id/report" element={<Report />}><Route index element={<ReportOverview />} /></Route>
     <Route path="system" element={<><header className="page-head"><h1>System status</h1></header><Services /></>} />
     <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to overview</Link></>} />
   </Route></Route></Routes></BrowserRouter>;
