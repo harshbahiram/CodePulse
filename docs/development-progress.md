@@ -104,6 +104,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.4 verified.** Added bounded request identifiers, sanitized structured API and worker events, cumulative process metrics, Redis health and database-aware readiness. Tests cover query redaction, request ID validation and degradation. All 2,242 backend tests passed with compilation, dependency and diff checks. Next task is container deployment. Previous checkpoint 826da9d.
 
+**Step 10.5 verified.** Built both Linux images and started an isolated Compose project. PostgreSQL applied 0001_audit, Redis and database readiness passed, and web/API/worker health passed. The gateway served the SPA and returned a real public repository branch through allowlisted HTTPS egress. Fixed a Linux npm lockfile mismatch and a concurrent Docker image-tag collision. All 2,242 backend and 20 frontend tests passed with build, dependency, lint and diff checks. Next task is CI. Previous checkpoint c662b36.
+
 ## 2. Existing Technology Stack
 
 ### Backend

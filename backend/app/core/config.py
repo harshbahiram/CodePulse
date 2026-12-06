@@ -25,9 +25,10 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASSWORD: SecretStr
     REDIS_URL: SecretStr | None = None
+    OUTBOUND_PROXY: str | None = None
 
     # GitHub configuration
-    GITHUB_TOKEN: SecretStr
+    GITHUB_TOKEN: SecretStr = SecretStr("")
     GITHUB_API_BASE_URL: str = "https://api.github.com"
     GITHUB_API_TIMEOUT: int = 30
     GITHUB_API_VERSION: str = "2022-11-28"

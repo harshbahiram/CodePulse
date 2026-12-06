@@ -1,0 +1,127 @@
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-codepulse}-backend
+  pull_policy: never
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=128m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [private]
+  pids_limit: 160
+  environment: &env
+    APP_ENV: production
+    DEBUG: "false"
+    DB_HOST: db
+    DB_NAME: codepulse
+    DB_USER: codepulse_app
+    DB_PASSWORD: ${DB_PASSWORD:?Set a database application password}
+    REDIS_URL: redis://redis:6379/0
+    OUTBOUND_PROXY: http://egress:3128
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: codepulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a separate database admin password}
+      CODEPULSE_APP_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/01-app.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d codepulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes","--maxmemory","96mb","--maxmemory-policy","allkeys-lru"]
+    volumes: [redisdata:/data]
+    networks: [private]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  egress:
+    image: ubuntu/squid:latest
+    entrypoint: ["/usr/sbin/squid","-N","-f","/etc/squid/squid.conf"]
+    user: proxy
+    read_only: true
+    tmpfs: [/tmp, /var/log/squid, /var/spool/squid, /run]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./deploy/squid.conf:/etc/squid/squid.conf:ro"]
+    networks: [private,outbound]
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: ["alembic","upgrade","head"]
+    environment:
+      <<: *env
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      GITHUB_TOKEN: ""
+      GEMINI_API_KEY: ""
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *app
+    build: ./backend
+    mem_limit: 1g
+    cpus: 2
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      egress: {condition: service_started}
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready',timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: ["python","-m","app.worker"]
+    mem_limit: 768m
+    cpus: 2
+    healthcheck:
+      test: ["CMD","python","-c","from pathlib import Path; from sqlalchemy import text; from app.database.connection import engine; assert b'app.worker' in Path('/proc/1/cmdline').read_bytes(); engine.connect().execute(text('SELECT 1'))"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      egress: {condition: service_started}
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:${CODEPULSE_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private,web]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","wget","-qO","/dev/null","http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+networks:
+  private:
+    internal: true
+  web:
+  outbound:

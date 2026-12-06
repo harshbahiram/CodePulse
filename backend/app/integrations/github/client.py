@@ -25,10 +25,10 @@ class GitHubClient:
             base_url=settings.GITHUB_API_BASE_URL,
             timeout=settings.GITHUB_API_TIMEOUT,
             follow_redirects=False,
+            proxy=settings.OUTBOUND_PROXY,
             headers={
-                "Authorization": (
-                    f"Bearer {settings.GITHUB_TOKEN.get_secret_value()}"
-                ),
+                **({"Authorization": f"Bearer {settings.GITHUB_TOKEN.get_secret_value()}"}
+                   if settings.GITHUB_TOKEN.get_secret_value() else {}),
                 "Accept": "application/vnd.github+json",
                 "X-GitHub-Api-Version": settings.GITHUB_API_VERSION,
                 "User-Agent": "CodePulse"

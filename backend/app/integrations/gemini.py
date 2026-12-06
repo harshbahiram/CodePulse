@@ -39,7 +39,7 @@ class GeminiProvider:
                                  "responseJsonSchema": schema.model_json_schema(),
                                  "maxOutputTokens": 4096},
         }
-        with httpx.Client(transport=self.transport, follow_redirects=False,
+        with httpx.Client(transport=self.transport, follow_redirects=False, proxy=self.settings.OUTBOUND_PROXY if self.transport is None else None,
                           timeout=self.settings.GEMINI_TIMEOUT, trust_env=False) as client:
             for attempt in range(self.settings.GEMINI_RETRIES + 1):
                 delay = 0.25 * 2**attempt

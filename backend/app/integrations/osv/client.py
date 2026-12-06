@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from time import monotonic
 
 import httpx
+from app.core.config import settings
 
 from app.core.security_policy import (
     OSV_API_BASE_URL,
@@ -60,6 +61,7 @@ class OSVClient:
             timeout=OSV_TIMEOUT_SECONDS,
             follow_redirects=False,
             trust_env=False,
+            proxy=settings.OUTBOUND_PROXY if transport is None else None,
             transport=transport,
             headers={
                 "Accept": "application/json",
