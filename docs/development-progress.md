@@ -100,6 +100,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.2 verified.** Introduced production account and analyzer request limits, bounded JSON ingestion and an owner-scoped outstanding-job limit that preserves idempotent retries. Hardened both XML parsers with defusedxml and converted requirements to UTF-8. Bandit returned no medium/high findings at medium-or-higher confidence. pip-audit and npm audit reported no known vulnerabilities. All 2,239 backend and 20 frontend tests passed, including 74 targeted regressions. Next task is measured performance optimization. Previous checkpoint 348ff50.
 
+**Step 10.3 verified.** Grouped nearby finding excerpts by source file and kept the 25-finding cap, redaction, and per-window bounds. A controlled Windows Python 3.13 benchmark of 25 windows over 1,500 lines took 143.57 ms versus 14.83 ms median across seven runs with equal output. This measures excerpt processing only. All 2,240 backend and 20 frontend tests passed with lint, build, compilation, dependency and diff checks. Next task is operations monitoring. Previous checkpoint 4e8769f.
+
 ## 2. Existing Technology Stack
 
 ### Backend

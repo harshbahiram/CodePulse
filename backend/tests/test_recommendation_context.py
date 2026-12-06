@@ -2,7 +2,7 @@ import json
 import pytest
 
 from app.schemas.finding import Finding
-from app.services.recommendation_context import prepare_context, MAX_CONTEXT_BYTES
+from app.services.recommendation_context import prepare_context, snippets, MAX_CONTEXT_BYTES
 
 
 def finding(path="app/service.py", **kwargs):
@@ -41,3 +41,11 @@ def test_context_budget():
     f = finding(description="界"*1500, recommendation="界"*1500)
     ctx = prepare_context(f, frameworks=["界"*1000]*500, dependencies=["界"*1000]*500, source="x "*200000)
     assert len(json.dumps(ctx, ensure_ascii=False).encode()) <= MAX_CONTEXT_BYTES
+
+
+def test_shared_token_windows_are_bounded_and_redacted():
+    source = 'name = "fixture value"\n' * 100
+    rows = snippets(source, [1, 25, 26, 99])
+    assert [r["line"] for r in rows[25]] == list(range(23, 28))
+    assert len(rows[1]) == 3 and len(rows[99]) == 4
+    assert "fixture value" not in str(rows) and "[redacted]" in str(rows)

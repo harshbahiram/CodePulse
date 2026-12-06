@@ -41,15 +41,19 @@ def permitted_path(value):
             and not re.search(r"(?:^|[._-])(?:secrets?|credentials?|private[_-]?key)(?:[._-]|$)", path.name))
 
 
-def snippet(source, line):
-    if not source or len(source.encode("utf8")) > MAX_FILE_SIZE:
-        return []
+def snippets(source, lines):
+    windows = {line: range(max(1, line - 2), line + 3) for line in lines}
+    if not windows or not source or len(source.encode("utf8")) > MAX_FILE_SIZE:
+        return {}
+    wanted = {n for window in windows.values() for n in window}
+    last = max(wanted)
     rows = {}
+    invalid = set()
     try:
         for t in tokenize.generate_tokens(io.StringIO(source).readline):
-            if t.start[0] > line + 2:
+            if t.start[0] > last:
                 break
-            if t.start[0] < max(1, line - 2):
+            if t.start[0] not in wanted:
                 continue
             kind = token.tok_name[t.type]
             if kind in {"NAME", "OP"}:
@@ -57,15 +61,22 @@ def snippet(source, line):
             elif kind in {"STRING", "NUMBER", "FSTRING_MIDDLE"}:
                 display = REDACTED
             elif kind == "ERRORTOKEN" and t.string.strip():
-                return []
+                invalid.add(t.start[0])
+                continue
             else:
                 continue
             row = rows.setdefault(t.start[0], [])
             if len(row) < 32:
                 row.append(display)
     except (tokenize.TokenError, SyntaxError, UnicodeError):
-        return []
-    return [{"line": n, "tokens": " ".join(tokens)[:240]} for n, tokens in rows.items()]
+        return {}
+    text = {n: " ".join(tokens)[:240] for n, tokens in rows.items()}
+    return {line: [{"line": n, "tokens": text[n]} for n in window if n in text]
+            for line, window in windows.items() if invalid.isdisjoint(window)}
+
+
+def snippet(source, line):
+    return snippets(source, [line]).get(line, [])
 
 
 def prepare_context(finding: Finding, *, source=None, frameworks=(), dependencies=()):
