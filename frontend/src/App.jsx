@@ -1,13 +1,18 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Shell from "./components/Shell";
+import Guard from "./components/Guard";
+import Account from "./pages/Account";
 import Services from "./components/Services";
 import "./App.css";
 
 export default function App() {
-  return <BrowserRouter><Routes><Route element={<Shell />}>
+  return <BrowserRouter><Routes>
+    <Route path="login" element={<Account key="login" />} />
+    <Route path="register" element={<Account key="register" register />} />
+    <Route element={<Guard />}><Route element={<Shell />}>
     <Route index element={<Dashboard />} />
     <Route path="system" element={<><header className="page-head"><h1>System status</h1></header><Services /></>} />
     <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to overview</Link></>} />
-  </Route></Routes></BrowserRouter>;
+  </Route></Route></Routes></BrowserRouter>;
 }

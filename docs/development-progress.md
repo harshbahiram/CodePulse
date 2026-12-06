@@ -64,6 +64,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.1 verified.** Implemented the responsive application shell, keyboard skip link and independent API/database status updates. Added the frontend test runner and regression coverage. Fixed two transitive npm advisories within compatible version ranges. One frontend test and all 2,235 backend tests passed. Frontend lint, production build, npm audit, compilation, pip check and Git checks passed. Next task is authentication. Previous checkpoint `03e9fdf`.
 
+**Step 9.2 verified.** Added registration, sign-in, session restoration, sign-out, guarded routes and cookie-based refresh. Access tokens stay in memory. Four frontend tests and all 2,235 backend tests passed. Frontend lint and build, compilation, dependency and diff checks passed. Next task is the dashboard. Previous checkpoint `0dad6f8`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
