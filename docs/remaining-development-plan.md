@@ -14,7 +14,7 @@ Phase 6 and Phase 7 passed their backend integration suites. Verified capabiliti
 
 ## Remaining work and acceptance criteria
 
-Phase 8 is implemented and verified as of 6 December 2026. The current backend suite passes 2,235 tests, including authenticated submission, worker processing and export on a disposable PostgreSQL instance. Phase 9 starts with the frontend foundation.
+Phases 8 and 9 are implemented as of 6 December 2026. Verification includes authenticated submission, worker processing and export on a disposable PostgreSQL instance, component tests and desktop/mobile browser workflows. Phase 10 begins with full-application integration verification.
 
 | Step | Work and verification |
 | --- | --- |

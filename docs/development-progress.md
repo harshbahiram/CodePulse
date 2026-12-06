@@ -94,6 +94,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.16 verified.** Added account display names, light/dark workspace preferences, default analysis categories, AI preference and revocation of other sessions. Owner isolation and revocation tests passed. Twenty frontend tests and 2,236 backend tests passed with lint, build, compilation, dependency and diff checks. Next task is browser verification. Previous checkpoint fc990b6.
 
+**Step 9.17 and Phase 9 verified.** Desktop and mobile Playwright scenarios passed session restoration, keyboard navigation, scan submission, report review, export and logout. Axe found zero violations on the tested dashboard. Twenty frontend tests and 2,236 backend tests passed, alongside lint, build, compilation, dependency and diff checks. Next task is Phase 10 application integration. Previous checkpoint 72cc563.
+
 ## 2. Existing Technology Stack
 
 ### Backend
