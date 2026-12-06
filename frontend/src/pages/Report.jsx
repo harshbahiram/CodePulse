@@ -14,6 +14,7 @@ export default function Report() {
     <nav className="report-nav" aria-label="Report sections"><NavLink end to={base+"/report"}>Summary</NavLink>
       <NavLink to={base+"/report/intelligence"}>Intelligence</NavLink>
       <NavLink to={base+"/report/quality"}>Code quality</NavLink>
-      <NavLink to={base+"/report/security"}>Security</NavLink></nav>
+      <NavLink to={base+"/report/security"}>Security</NavLink>
+      <NavLink to={base+"/report/architecture"}>Architecture</NavLink></nav>
     <Outlet context={{report,base}}/></>;
 }
