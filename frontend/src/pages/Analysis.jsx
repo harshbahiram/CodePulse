@@ -4,6 +4,7 @@ import FindingList from "../components/FindingList";
 import DataTable from "../components/DataTable";
 import SecurityResults from "../components/SecurityResults";
 import ArchitectureResults from "../components/ArchitectureResults";
+import PerformanceResults from "../components/PerformanceResults";
 
 function Quality({data}) {
   const rows = Object.entries(data.metrics || {}).filter(([,v])=>typeof v==="number")
@@ -14,7 +15,7 @@ export default function Analysis({category}) {
   const {report,base} = useOutletContext();
   const execution = report.analyzers[category];
   const assessment = report.assessments[category];
-  const Section = {code_quality:Quality,security:SecurityResults,architecture:ArchitectureResults}[category];
+  const Section = {code_quality:Quality,security:SecurityResults,architecture:ArchitectureResults,performance:PerformanceResults}[category];
   return <><section className="panel"><div className="row"><h2>{categoryNames[category]}</h2>
     <span className={"badge "+(assessment?.status || "")}>{assessment?.status || "unavailable"}</span></div>
     <p><strong className="health-score">{assessment?.score ?? "—"}</strong> / 100 {assessment?.grade && " · Grade "+assessment.grade}</p>

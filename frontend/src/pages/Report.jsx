@@ -15,6 +15,7 @@ export default function Report() {
       <NavLink to={base+"/report/intelligence"}>Intelligence</NavLink>
       <NavLink to={base+"/report/quality"}>Code quality</NavLink>
       <NavLink to={base+"/report/security"}>Security</NavLink>
-      <NavLink to={base+"/report/architecture"}>Architecture</NavLink></nav>
+      <NavLink to={base+"/report/architecture"}>Architecture</NavLink>
+      <NavLink to={base+"/report/performance"}>Performance</NavLink></nav>
     <Outlet context={{report,base}}/></>;
 }

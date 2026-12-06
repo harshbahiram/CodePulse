@@ -82,6 +82,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.10 verified.** Added layer classifications, policy results, module coupling and cohesion, god-module signals, circular dependencies and a searchable graph with a twelve-edge visual limit and paginated edge table. Fourteen frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is performance. Previous checkpoint `17656ad`.
 
+**Step 9.11 verified.** Added performance scoring, six dimensions, affected file counts, findings and recommendations. The report distinguishes source observations from runtime measurement. Fifteen frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is finding details. Previous checkpoint `fbd5103`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
