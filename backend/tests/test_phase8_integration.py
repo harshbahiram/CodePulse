@@ -1,5 +1,8 @@
 from contextlib import nullcontext
 from uuid import uuid4
+from unittest.mock import Mock
+
+import pytest
 
 from alembic import command
 from alembic.config import Config
@@ -12,14 +15,29 @@ from postgres_fixture import test_database
 from app.main import app
 from app.services.scan_queue import claim
 from app.worker import execute_job
+from app.schemas.recommendation import ExecutiveSummary
+from test_recommendation_schemas import example
 from test_authentication import account
 from test_intelligence_integration import FILES, REPOSITORY_URL, github_client
 
 
-def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, test_database):
+@pytest.mark.parametrize("all_categories", [False, True], ids=["performance", "full-audit"])
+def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, test_database, all_categories):
     # PostgreSQL supports transactional DDL. All objects live in a unique schema
     # and disappear when the enclosing transaction rolls back, including on failures.
     monkeypatch.setitem(FILES, "app/job.py", "import time\nasync def job(): time.sleep(1)")
+    if all_categories:
+        monkeypatch.setitem(FILES, "app/a.py", "import hashlib\nfrom app import b\ndef digest(data): return hashlib.md5(data).hexdigest()")
+        monkeypatch.setitem(FILES, "app/b.py", "from app import a\n")
+        provider = Mock()
+        def generate(_, evidence, schema):
+            if schema is ExecutiveSummary:
+                return schema(observations=[{"observation": "Review scanner evidence",
+                              "finding_fingerprints": [evidence["findings"][0]["fingerprint"]]}],
+                              quick_wins=[], long_term_improvements=[], limitations=["Static review only"])
+            return schema(**(example() | {"finding_fingerprint": evidence["fingerprint"], "changes": []}))
+        provider.generate.side_effect = generate
+        monkeypatch.setattr("app.worker.GeminiProvider", lambda _: provider)
     github = request.getfixturevalue("github_client")
     with test_database.connect() as conn:
         outer = conn.begin()
@@ -37,7 +55,8 @@ def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, t
         try:
             with TestClient(app) as client:
                 headers = account(client)
-                body = {"repository_url": REPOSITORY_URL, "options": {"categories": ["performance"]}}
+                options = {"include_ai": True, "layer_policy_enabled": True} if all_categories else {"categories": ["performance"]}
+                body = {"repository_url": REPOSITORY_URL, "options": options}
                 ids = []
                 for _ in range(2):
                     queued = client.post("/api/v1/scans", headers=headers, json=body)
@@ -54,11 +73,22 @@ def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, t
                 assert status["report_available"] and status["analyzer_statuses"]["performance"] == report["analyzers"]["performance"]["status"]
                 assert report["scan"]["status"] == "partial"
                 assert "performance" in report["assessments"]
+                if all_categories:
+                    assert set(report["analyzers"]) == {"retrieval","intelligence","code_quality","security","performance","architecture"}
+                    assert set(report["assessments"]) == {"code_quality","security","performance","architecture"}
+                    assert all(a["status"] != "failed" for a in report["analyzers"].values())
+                    for category in report["assessments"]:
+                        assert client.get(url + "/findings", params={"category":category}, headers=headers).json()["total"] > 0
+                    advice = client.get(url + "/recommendations", headers=headers).json()["items"]
+                    assert {r["kind"] for r in advice} == {"summary", "fix"}
+                    assert next(r for r in advice if r["kind"]=="summary")["details"]["generated_by"] == "gemini"
                 rows = client.get(url + "/findings?search=PERF-018", headers=headers).json()
                 assert rows["total"] == 1 and rows["items"][0]["rule_id"] == "PERF-018"
                 assert "sleep" in " ".join(row["tokens"] for row in rows["items"][0]["source_tokens"])
                 comparison = client.get(url + "/compare/" + ids[0], headers=headers).json()
-                assert comparison["persistent"][0]["current"] == rows["items"][0]["fingerprint"]
+                assert rows["items"][0]["fingerprint"] in {row["current"] for row in comparison["persistent"]}
+                if not all_categories:
+                    assert len(comparison["persistent"]) == 1
                 for fmt in ["csv", "json", "pdf"]:
                     response = client.get(url + "/export/" + fmt, headers=headers)
                     assert response.status_code == 200 and response.content

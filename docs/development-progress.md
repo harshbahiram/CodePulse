@@ -96,6 +96,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.17 and Phase 9 verified.** Desktop and mobile Playwright scenarios passed session restoration, keyboard navigation, scan submission, report review, export and logout. Axe found zero violations on the tested dashboard. Twenty frontend tests and 2,236 backend tests passed, alongside lint, build, compilation, dependency and diff checks. Next task is Phase 10 application integration. Previous checkpoint 72cc563.
 
+**Step 10.1 verified.** Extended isolated PostgreSQL integration to all analyzers, all four scores and finding categories, successful mocked AI summary and fixes, comparison, exports and owner isolation. Both browser workflows, 20 frontend tests and 2,237 backend tests passed, along with frontend lint/build, compilation, pip and diff checks. Next task is security hardening. Previous checkpoint 7de1eba.
+
 ## 2. Existing Technology Stack
 
 ### Backend
