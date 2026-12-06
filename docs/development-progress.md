@@ -74,6 +74,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.6 verified.** Report overview shows the saved branch and SHA, category scores, severity, coverage and saved executive summary. Overall health is explicitly an average of available scores and marked provisional when incomplete. Ten frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is repository intelligence. Previous checkpoint `ed582ca`.
 
+**Step 9.7 verified.** Added searchable folder navigation, language and framework results, package manifests, entry points, modules, symbols, statistics and paginated dependency edges. Eleven frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is the quality report. Previous checkpoint `354e8b8`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
