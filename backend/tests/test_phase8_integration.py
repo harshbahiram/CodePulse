@@ -61,6 +61,13 @@ def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, t
                     assert response.status_code == 200 and response.content
                     assert fmt in response.headers["Content-Disposition"]
                 other = account(client, "other@example.test")
+                overview = client.get("/api/v1/scans/overview", headers=headers).json()
+                assert (overview["total_repositories"], overview["total_scans"]) == (1, 2)
+                assert len(overview["health"]) == 1 and overview["health"][0]["scan_id"] == ids[-1]
+                assert overview["health"][0]["assessments"]["performance"]["score"] == report["assessments"]["performance"]["score"]
+                assert sum(row["count"] for row in overview["activity"]) == 2
+                assert overview["high"] == report["severity_counts"].get("high", 0)
+                assert client.get("/api/v1/scans/overview", headers=other).json()["total_scans"] == 0
                 assert client.get(url + "/export/json", headers=other).status_code == 404
                 assert client.get(url + "/compare/" + ids[0], headers=other).status_code == 404
         finally:

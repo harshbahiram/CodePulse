@@ -66,6 +66,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.2 verified.** Added registration, sign-in, session restoration, sign-out, guarded routes and cookie-based refresh. Access tokens stay in memory. Four frontend tests and all 2,235 backend tests passed. Frontend lint and build, compilation, dependency and diff checks passed. Next task is the dashboard. Previous checkpoint `0dad6f8`.
 
+**Step 9.3 verified.** Added the authenticated overview, database aggregates, recent scan activity, severity counts from the latest reports, score tables and same-branch assessment improvements. PostgreSQL integration verified totals and owner isolation. Five frontend tests and 2,235 backend tests passed, along with lint, build, compilation, dependency and diff checks. Next task is scan submission. Previous checkpoint `5513f38`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

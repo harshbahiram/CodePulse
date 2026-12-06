@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -86,6 +86,55 @@ def history(db: Database, user: Owner, limit: Limit = 25, offset: Offset = 0,
     direction = desc if order == "newest" else asc
     return page(db, query.order_by(direction(Scan.created_at), direction(Scan.id)),
                 offset, limit, lambda row: scan_info(*row))
+
+
+@router.get("/overview")
+def overview(db: Database, user: Owner):
+    owned = select(Scan, Repository).join(Repository).where(Repository.owner_id == user.id)
+    recent = db.execute(owned.order_by(Scan.created_at.desc(), Scan.id.desc()).limit(8))
+    ranked = (select(Scan.id, Scan.repository_id, Repository.full_name, Scan.created_at, Snapshot.branch,
+                     func.row_number().over(partition_by=Scan.repository_id,
+                                            order_by=(Scan.created_at.desc(), Scan.id.desc())).label("rank"))
+              .join(Repository, Repository.id == Scan.repository_id)
+              .join(Snapshot, Snapshot.id == Scan.snapshot_id)
+              .where(Repository.owner_id == user.id).cte("ranked_reports"))
+    severity = dict(db.execute(select(ScanFinding.severity, func.count())
+                    .join(ranked, ranked.c.id == ScanFinding.scan_id)
+                    .where(ranked.c.rank == 1, ScanFinding.severity.in_(("critical", "high")))
+                    .group_by(ScanFinding.severity)).all())
+    displayed = (select(ranked.c.repository_id).where(ranked.c.rank == 1)
+                 .order_by(ranked.c.created_at.desc(), ranked.c.id.desc()).limit(12))
+    scores = db.execute(select(ranked, ScanAssessment.category, ScanAssessment.details)
+                        .outerjoin(ScanAssessment, ScanAssessment.scan_id == ranked.c.id)
+                        .where(ranked.c.rank <= 2, ranked.c.repository_id.in_(displayed))
+                        .order_by(ranked.c.rank, ranked.c.created_at.desc(), ranked.c.id.desc(), ScanAssessment.category))
+    health, improvements = {}, []
+    for row in scores:
+        current = health.setdefault(row.repository_id, dict(repository=row.full_name, scan_id=row.id,
+                                                           branch=row.branch, assessments={}))
+        if row.details is None:
+            continue
+        assessment = {key: row.details.get(key) for key in ("status", "score", "grade", "scoring_version")}
+        if row.rank == 1:
+            current["assessments"][row.category] = assessment
+            continue
+        latest = current["assessments"].get(row.category, {})
+        if (current["branch"] == row.branch and latest.get("status") == assessment["status"] == "complete"
+                and latest["scoring_version"] == assessment["scoring_version"]
+                and latest["score"] > assessment["score"]):
+            improvements.append(dict(repository=row.full_name, category=row.category,
+                                     previous=assessment["score"], current=latest["score"]))
+    start = utcnow().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=6)
+    day = func.date(Scan.created_at)
+    activity = db.execute(select(day, func.count()).join(Repository)
+                          .where(Repository.owner_id == user.id, Scan.created_at >= start).group_by(day))
+    by_day = {str(date): count for date, count in activity}
+    dates = [(start + timedelta(days=i)).date().isoformat() for i in range(7)]
+    return dict(total_repositories=db.scalar(select(func.count(Repository.id)).where(Repository.owner_id == user.id)),
+                total_scans=db.scalar(select(func.count()).select_from(owned.subquery())),
+                critical=severity.get("critical", 0), high=severity.get("high", 0),
+                recent=[scan_info(*row) for row in recent], health=list(health.values()), improvements=improvements,
+                activity=[dict(date=date, count=by_day.get(date, 0)) for date in dates])
 
 
 @router.get("/{scan_id}")
