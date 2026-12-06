@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, LayoutDashboard, SquareActivity } from "lucide-react";
+import { Activity, ArrowUpRight, LayoutDashboard, Plus, SquareActivity } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
 import { logout, useSession } from "../services/session";
@@ -12,6 +12,7 @@ export default function Shell() {
       <NavLink to="/" className="brand"><span className="brand-icon"><Activity /></span>CodePulse</NavLink>
       <nav aria-label="Workspace">
         <NavLink to="/" end><LayoutDashboard /> Overview</NavLink>
+        <NavLink to="/scans/new"><Plus /> New scan</NavLink>
         <NavLink to="/system"><SquareActivity /> System status</NavLink>
       </nav>
       <a className="api-link" href={(import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/api\/v1\/?$/, "") + "/docs"}>API reference <ArrowUpRight size={15} /></a>
