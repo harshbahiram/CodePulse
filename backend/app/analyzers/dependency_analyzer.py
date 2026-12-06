@@ -1,7 +1,7 @@
 import json
 import re
 import tomllib
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 
 from collections import Counter
 from pathlib import PurePosixPath
@@ -559,7 +559,7 @@ class DependencyAnalyzer(
                 "Unsupported XML declaration"
             )
 
-        root = ET.fromstring(content)
+        root = ET.fromstring(content, forbid_dtd=True)
 
         if root.tag.split("}")[-1] != "project":
 

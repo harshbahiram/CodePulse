@@ -42,3 +42,11 @@ def test_scan_validation(client):
                  {"repository_url": "http://localhost/db"}]:
         assert client.post(URL, headers=headers, json=body).status_code == 422
     assert client.get(URL, headers=headers, params={"limit": 100000}).status_code == 422
+
+
+def test_active_job_limit_preserves_idempotent_retries(client):
+    owner = account(client)
+    for n in range(10):
+        assert client.post(URL, json=BODY, headers=owner | {"Idempotency-Key":str(n)}).status_code == 202
+    assert client.post(URL, json=BODY, headers=owner).status_code == 429
+    assert client.post(URL, json=BODY, headers=owner | {"Idempotency-Key":"0"}).status_code == 202

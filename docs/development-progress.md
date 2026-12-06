@@ -98,6 +98,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.1 verified.** Extended isolated PostgreSQL integration to all analyzers, all four scores and finding categories, successful mocked AI summary and fixes, comparison, exports and owner isolation. Both browser workflows, 20 frontend tests and 2,237 backend tests passed, along with frontend lint/build, compilation, pip and diff checks. Next task is security hardening. Previous checkpoint 7de1eba.
 
+**Step 10.2 verified.** Introduced production account and analyzer request limits, bounded JSON ingestion and an owner-scoped outstanding-job limit that preserves idempotent retries. Hardened both XML parsers with defusedxml and converted requirements to UTF-8. Bandit returned no medium/high findings at medium-or-higher confidence. pip-audit and npm audit reported no known vulnerabilities. All 2,239 backend and 20 frontend tests passed, including 74 targeted regressions. Next task is measured performance optimization. Previous checkpoint 348ff50.
+
 ## 2. Existing Technology Stack
 
 ### Backend

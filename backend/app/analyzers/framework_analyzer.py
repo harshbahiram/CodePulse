@@ -2,7 +2,7 @@ import ast
 import json
 import re
 import tomllib
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 
 from collections import defaultdict
 from pathlib import PurePosixPath
@@ -329,7 +329,7 @@ class FrameworkAnalyzer(
                 "Unsupported XML declaration"
             )
 
-        root = ET.fromstring(content)
+        root = ET.fromstring(content, forbid_dtd=True)
 
         candidates = (
             root.findall("./{*}parent")

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.request_limits import RequestLimits
 from app.api.routes.health import router as health_router
 from app.api.routes.advice import router as advice_router
 from app.api.routes.auth import router as auth_router
@@ -34,8 +35,10 @@ app.add_middleware(
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"]
+    allow_headers=["Content-Type", "Authorization", "Idempotency-Key", "X-Request-ID"]
 )
+app.add_middleware(RequestLimits, prefix=settings.API_V1_PREFIX,
+                   production=settings.APP_ENV.lower() not in {"development","test"})
 
 
 app.include_router(

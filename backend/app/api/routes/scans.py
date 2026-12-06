@@ -63,6 +63,10 @@ def create_scan(request: ScanRequest, db: Database, user: Owner,
             if existing.options != options:
                 raise HTTPException(409, "Idempotency key already used for different scan options")
             return scan_info(existing, repo)
+    active_jobs = db.scalar(select(func.count(Scan.id)).join(Repository)
+                            .where(Repository.owner_id == user.id, Scan.status.in_(("queued","running"))))
+    if active_jobs >= 10:
+        raise HTTPException(429, "Active scan limit reached", headers={"Retry-After":"30"})
     scan = Scan(repository_id=repo.id, request_key=idempotency_key, options=options)
     db.add(scan)
     db.commit()
