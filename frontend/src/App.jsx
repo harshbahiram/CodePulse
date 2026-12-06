@@ -6,6 +6,7 @@ import Report from "./pages/Report";
 import ReportOverview from "./pages/ReportOverview";
 import Intelligence from "./pages/Intelligence";
 import Analysis from "./pages/Analysis";
+import Recommendations from "./pages/Recommendations";
 import Shell from "./components/Shell";
 import Guard from "./components/Guard";
 import Account from "./pages/Account";
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="security" element={<Analysis key="security" category="security" />} />
       <Route path="architecture" element={<Analysis key="architecture" category="architecture" />} />
       <Route path="performance" element={<Analysis key="performance" category="performance" />} />
+      <Route path="recommendations" element={<Recommendations />} />
     </Route>
     <Route path="system" element={<><header className="page-head"><h1>System status</h1></header><Services /></>} />
     <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to overview</Link></>} />
