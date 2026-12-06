@@ -41,9 +41,12 @@ def persist(db, lease, result):
             if section.assessment is not None:
                 db.add(ScanAssessment(scan_id=scan.id, category=name, details=section.assessment))
         for f in result.findings:
+            details = f.model_dump(mode="json")
+            if f.fingerprint in result.source_tokens:
+                details["source_tokens"] = result.source_tokens[f.fingerprint]
             db.add(ScanFinding(scan_id=scan.id, fingerprint=f.fingerprint, category=f.category.value,
                                severity=f.severity.value, rule_id=f.rule_id, path=f.location.file_path,
-                               details=f.model_dump(mode="json")))
+                               details=details))
         db.flush()
         for item in result.recommendations:
             db.add(ScanRecommendation(scan_id=scan.id, **item))

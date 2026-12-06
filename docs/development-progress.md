@@ -84,6 +84,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.11 verified.** Added performance scoring, six dimensions, affected file counts, findings and recommendations. The report distinguishes source observations from runtime measurement. Fifteen frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is finding details. Previous checkpoint `fbd5103`.
 
+**Step 9.12 verified.** Added reusable finding details, confidence, evidence, locations, redacted Python token excerpts with copy support, commit-pinned AI requests, unverified replacement examples and verification guidance. Existing reports remain readable. Sixteen frontend tests and 2,235 backend tests passed. Isolated PostgreSQL, lint, build, compilation, dependency and diff checks passed. Next task is the recommendations page. Previous checkpoint `8e38771`.
+
 ## 2. Existing Technology Stack
 
 ### Backend

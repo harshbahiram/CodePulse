@@ -56,6 +56,7 @@ def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, t
                 assert "performance" in report["assessments"]
                 rows = client.get(url + "/findings?search=PERF-018", headers=headers).json()
                 assert rows["total"] == 1 and rows["items"][0]["rule_id"] == "PERF-018"
+                assert "sleep" in " ".join(row["tokens"] for row in rows["items"][0]["source_tokens"])
                 comparison = client.get(url + "/compare/" + ids[0], headers=headers).json()
                 assert comparison["persistent"][0]["current"] == rows["items"][0]["fingerprint"]
                 for fmt in ["csv", "json", "pdf"]:

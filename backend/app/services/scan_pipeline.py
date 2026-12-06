@@ -12,6 +12,7 @@ from app.schemas.repository import RepositorySnapshot
 from app.schemas.scan import ScanRequest
 from app.services.executive_summary import summarize
 from app.services.recommendation_engine import RecommendationEngine
+from app.services.recommendation_context import prepare_context
 from app.services.repository_context_service import RepositoryContextService
 from app.services.repository_quality_service import RepositoryQualityService
 from app.services.static_analysis_service import StaticAnalysisSession
@@ -34,6 +35,7 @@ class ScanResult:
     findings: list[Finding]
     recommendations: list[dict]
     status: str
+    source_tokens: dict = field(default_factory=dict)
 
 
 class ScanPipeline:
@@ -129,4 +131,11 @@ class ScanPipeline:
         retrieval["tree_truncated"] = build.context.tree.truncated
         retrieval["tree"] = [e.path for e in build.context.tree.entries]
         retrieval["parsed_paths"] = sorted(session.files)
-        return ScanResult(build.context.snapshot, retrieval, sections, findings, recommendations, status)
+        excerpts = {}
+        for finding in findings[:25]:
+            content = build.context.file_contents.get(finding.location.file_path)
+            if content and finding.location.start_line <= 1500:
+                tokens = prepare_context(finding, source=content.content)["source_tokens"]
+                if tokens:
+                    excerpts[finding.fingerprint] = tokens
+        return ScanResult(build.context.snapshot, retrieval, sections, findings, recommendations, status, excerpts)

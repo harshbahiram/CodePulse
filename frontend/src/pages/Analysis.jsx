@@ -20,5 +20,5 @@ export default function Analysis({category}) {
     <span className={"badge "+(assessment?.status || "")}>{assessment?.status || "unavailable"}</span></div>
     <p><strong className="health-score">{assessment?.score ?? "—"}</strong> / 100 {assessment?.grade && " · Grade "+assessment.grade}</p>
     {!execution && <p className="empty">This analyzer was not included in the scan.</p>}</section>
-    {execution && <><Section data={execution.result} assessment={assessment}/><FindingList base={base} category={category}/></>}</>;
+    {execution && <><Section data={execution.result} assessment={assessment}/><FindingList base={base} category={category} report={report}/></>}</>;
 }
