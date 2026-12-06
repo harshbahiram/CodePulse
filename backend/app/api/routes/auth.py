@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 from sqlalchemy import select, update
@@ -7,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.database.connection import get_db
 from app.models.audit import LoginSession, User
+from app.schemas.scan import Category, CATEGORIES
 from app.services.authentication import (
     ACCESS_TTL, DUMMY_HASH, HASHER, REFRESH_TTL, bearer, current_user, digest, rotate, sign_in, unauthorized,
 )
@@ -89,3 +92,32 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db), 
 @router.get("/me", response_model=Profile)
 def me(user: User = Depends(current_user)):
     return user
+
+
+class Preferences(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    display_name: str = Field(default="", max_length=80)
+    categories: list[Category] = Field(min_length=1, max_length=len(CATEGORIES))
+    include_ai: bool = False
+    theme: Literal["light", "dark"] = "light"
+
+    @field_validator("categories")
+    @classmethod
+    def unique_categories(cls, value):
+        if len(set(value)) != len(value):
+            raise ValueError("Select distinct categories")
+        return [key for key in CATEGORIES if key in value]
+
+
+@router.put("/preferences", response_model=Profile)
+def preferences(request: Preferences, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    user.preferences = request.model_dump()
+    db.commit()
+    return user
+
+
+@router.post("/sessions/revoke-others", status_code=204)
+def revoke_others(user: User = Depends(current_user), db: Session = Depends(get_db), auth=Depends(bearer)):
+    db.execute(update(LoginSession).where(LoginSession.user_id == user.id,
+               LoginSession.access_digest != digest(auth.credentials), LoginSession.revoked.is_(False)).values(revoked=True))
+    db.commit()

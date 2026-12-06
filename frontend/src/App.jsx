@@ -8,6 +8,7 @@ import Intelligence from "./pages/Intelligence";
 import Analysis from "./pages/Analysis";
 import Recommendations from "./pages/Recommendations";
 import History from "./pages/History";
+import Settings from "./pages/Settings";
 import Shell from "./components/Shell";
 import Guard from "./components/Guard";
 import Account from "./pages/Account";
@@ -22,6 +23,7 @@ export default function App() {
     <Route index element={<Dashboard />} />
     <Route path="scans/new" element={<NewScan />} />
     <Route path="history" element={<History />} />
+    <Route path="settings" element={<Settings />} />
     <Route path="scans/:id" element={<Progress />} />
     <Route path="scans/:id/report" element={<Report />}><Route index element={<ReportOverview />} />
       <Route path="intelligence" element={<Intelligence />} />

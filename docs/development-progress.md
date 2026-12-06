@@ -92,6 +92,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.15 verified.** The report page downloads PDF, JSON and CSV with authenticated blob requests, progress feedback and retryable errors. Twenty frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is settings. Previous checkpoint fd7d738.
 
+**Step 9.16 verified.** Added account display names, light/dark workspace preferences, default analysis categories, AI preference and revocation of other sessions. Owner isolation and revocation tests passed. Twenty frontend tests and 2,236 backend tests passed with lint, build, compilation, dependency and diff checks. Next task is browser verification. Previous checkpoint fc990b6.
+
 ## 2. Existing Technology Stack
 
 ### Backend

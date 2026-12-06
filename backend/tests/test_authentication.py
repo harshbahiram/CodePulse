@@ -72,3 +72,18 @@ def test_expired_session(client, store):
         db.commit()
     assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
     assert client.post("/api/v1/auth/refresh").status_code == 401
+
+
+def test_profile_preferences_and_revocation_are_owner_scoped(client):
+    first = account(client)
+    token = client.post("/api/v1/auth/login", json={"email":"one@example.test","password":"test-fixture-password"}).json()
+    second = {"Authorization": "Bearer " + token["access_token"]}
+    other = account(client, "other@example.test")
+    payload = {"display_name":"Engineering","categories":["security"],"include_ai":True,"theme":"dark"}
+    assert client.put("/api/v1/auth/preferences", headers=first, json=payload).json()["preferences"] == payload
+    assert client.put("/api/v1/auth/preferences", headers=first, json=payload | {"categories":[]}).status_code == 422
+    assert client.get("/api/v1/auth/me", headers=other).json()["preferences"] == {}
+    assert client.post("/api/v1/auth/sessions/revoke-others", headers=first).status_code == 204
+    assert client.get("/api/v1/auth/me", headers=second).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=first).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=other).status_code == 200
