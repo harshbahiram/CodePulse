@@ -88,6 +88,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.13 verified.** Added priority-ordered saved fixes, explanation and suggestion generation, quick wins, long-term actions, provider error feedback and scanner fallback identification. Seventeen frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is scan history and comparison. Previous checkpoint `c26c8a7`.
 
+**Step 9.14 verified.** Added repository, status and inclusive UTC date filters, baseline selection across pages, report links, score trends and changed finding locations. Nineteen frontend tests and 2,235 backend tests passed with isolated PostgreSQL. Lint, build, compilation, dependency and diff checks passed. Next task is report downloads. Previous checkpoint e543392.
+
 ## 2. Existing Technology Stack
 
 ### Backend

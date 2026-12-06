@@ -222,6 +222,10 @@ def compare(scan_id: str, previous_id: str, db: Database, user: Owner):
     result = compare_findings(*rows, analyzed_paths=set(new["analyzers"]["retrieval"]["result"]["parsed_paths"]),
                               complete_categories=complete)
     result["commits"] = [r["snapshot"]["commit"]["sha"] for r in reports]
+    changed = set(result["new"] + result["resolved"] + result["unverified"])
+    result["finding_labels"] = {f["fingerprint"]: {"rule": f["rule_id"], "path": f["location"]["file_path"],
+                                                   "line": f["location"]["start_line"], "severity": f["severity"]}
+                                for group in rows for f in group if f["fingerprint"] in changed}
     result["assessments"] = {k: {"previous": old["assessments"].get(k), "current": new["assessments"].get(k)}
                              for k in sorted(old["assessments"].keys() | new["assessments"].keys())}
     return result
