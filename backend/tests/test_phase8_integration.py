@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
-from app.database.connection import engine, get_db
+from app.database.connection import get_db
+from postgres_fixture import test_database
 from app.main import app
 from app.services.scan_queue import claim
 from app.worker import execute_job
@@ -15,12 +16,12 @@ from test_authentication import account
 from test_intelligence_integration import FILES, REPOSITORY_URL, github_client
 
 
-def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request):
+def test_postgres_authenticated_scan_history_and_exports(monkeypatch, request, test_database):
     # PostgreSQL supports transactional DDL. All objects live in a unique schema
     # and disappear when the enclosing transaction rolls back, including on failures.
     monkeypatch.setitem(FILES, "app/job.py", "import time\nasync def job(): time.sleep(1)")
     github = request.getfixturevalue("github_client")
-    with engine.connect() as conn:
+    with test_database.connect() as conn:
         outer = conn.begin()
         schema = "codepulse_test_" + uuid4().hex
         conn.execute(text(f'CREATE SCHEMA "{schema}"'))

@@ -60,6 +60,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 8.9 verified.** Added a controlled PostgreSQL integration workflow and Phase 8 summary. The test uses an isolated transactional schema, registers two users, queues and processes two scans, checks persisted results, filters findings, compares scans and verifies authenticated exports in all three formats. The fixture rolls back without changing existing data. Seventeen focused and all 2,235 backend tests passed. Compilation, pip check and diff checks passed. Next task is the Phase 9 frontend. Previous checkpoint `9115081`.
 
+**Phase 8 isolation correction, 6 December 2026.** Added `postgres_fixture.py` and updated `test_phase8_integration.py` to use a separate PostgreSQL database. Fixed `initdb` password-file handling and the Windows pipe inheritance that prevented `pg_ctl` from returning after startup. The isolated workflow passed, followed by full-suite verification of 2,235 tests with one dependency deprecation warning. Compilation, pip check and diff checks passed. Next task is Step 9.1. Previous checkpoint `668b87b`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
