@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.request_limits import RequestLimits
+from app.core.telemetry import ObserveRequests
 from app.api.routes.health import router as health_router
 from app.api.routes.advice import router as advice_router
 from app.api.routes.auth import router as auth_router
@@ -39,6 +40,7 @@ app.add_middleware(
 )
 app.add_middleware(RequestLimits, prefix=settings.API_V1_PREFIX,
                    production=settings.APP_ENV.lower() not in {"development","test"})
+app.add_middleware(ObserveRequests)
 
 
 app.include_router(

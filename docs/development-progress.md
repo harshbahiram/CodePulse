@@ -102,6 +102,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.3 verified.** Grouped nearby finding excerpts by source file and kept the 25-finding cap, redaction, and per-window bounds. A controlled Windows Python 3.13 benchmark of 25 windows over 1,500 lines took 143.57 ms versus 14.83 ms median across seven runs with equal output. This measures excerpt processing only. All 2,240 backend and 20 frontend tests passed with lint, build, compilation, dependency and diff checks. Next task is operations monitoring. Previous checkpoint 4e8769f.
 
+**Step 10.4 verified.** Added bounded request identifiers, sanitized structured API and worker events, cumulative process metrics, Redis health and database-aware readiness. Tests cover query redaction, request ID validation and degradation. All 2,242 backend tests passed with compilation, dependency and diff checks. Next task is container deployment. Previous checkpoint 826da9d.
+
 ## 2. Existing Technology Stack
 
 ### Backend

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     DB_NAME: str
     DB_USER: str
     DB_PASSWORD: SecretStr
+    REDIS_URL: SecretStr | None = None
 
     # GitHub configuration
     GITHUB_TOKEN: SecretStr
