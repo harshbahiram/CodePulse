@@ -13,6 +13,7 @@ export default function Report() {
     <p className="muted mono">{report.snapshot.branch.name} · {report.snapshot.commit.sha}</p>
     <nav className="report-nav" aria-label="Report sections"><NavLink end to={base+"/report"}>Summary</NavLink>
       <NavLink to={base+"/report/intelligence"}>Intelligence</NavLink>
-      <NavLink to={base+"/report/quality"}>Code quality</NavLink></nav>
+      <NavLink to={base+"/report/quality"}>Code quality</NavLink>
+      <NavLink to={base+"/report/security"}>Security</NavLink></nav>
     <Outlet context={{report,base}}/></>;
 }

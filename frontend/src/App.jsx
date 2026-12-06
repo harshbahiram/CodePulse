@@ -23,6 +23,7 @@ export default function App() {
     <Route path="scans/:id/report" element={<Report />}><Route index element={<ReportOverview />} />
       <Route path="intelligence" element={<Intelligence />} />
       <Route path="quality" element={<Analysis key="quality" category="code_quality" />} />
+      <Route path="security" element={<Analysis key="security" category="security" />} />
     </Route>
     <Route path="system" element={<><header className="page-head"><h1>System status</h1></header><Services /></>} />
     <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to overview</Link></>} />

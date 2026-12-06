@@ -78,6 +78,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 9.8 verified.** Added maintainability and complexity metrics, scoring, paginated findings, scanner fixes and server-side file, severity and text filters. Twelve frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is the security report. Previous checkpoint `241b07f`.
 
+**Step 9.9 verified.** Added security scores, critical and high severity totals, scanner coverage, dependency advisories, fixed versions, finding references and remediation. Credential findings use fixed display text. Thirteen frontend tests and 2,235 backend tests passed. Lint, build, compilation, dependency and diff checks passed. Next task is architecture. Previous checkpoint `a714e70`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
