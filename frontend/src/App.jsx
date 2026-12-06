@@ -1,14 +1,13 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import Shell from "./components/Shell";
+import Services from "./components/Services";
+import "./App.css";
 
-function App() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Dashboard />} />
-            </Routes>
-        </BrowserRouter>
-    );
+export default function App() {
+  return <BrowserRouter><Routes><Route element={<Shell />}>
+    <Route index element={<Dashboard />} />
+    <Route path="system" element={<><header className="page-head"><h1>System status</h1></header><Services /></>} />
+    <Route path="*" element={<><h1>Page unavailable</h1><Link to="/">Return to overview</Link></>} />
+  </Route></Routes></BrowserRouter>;
 }
-
-export default App;

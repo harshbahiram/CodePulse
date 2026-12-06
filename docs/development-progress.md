@@ -62,6 +62,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Phase 8 isolation correction, 6 December 2026.** Added `postgres_fixture.py` and updated `test_phase8_integration.py` to use a separate PostgreSQL database. Fixed `initdb` password-file handling and the Windows pipe inheritance that prevented `pg_ctl` from returning after startup. The isolated workflow passed, followed by full-suite verification of 2,235 tests with one dependency deprecation warning. Compilation, pip check and diff checks passed. Next task is Step 9.1. Previous checkpoint `668b87b`.
 
+**Step 9.1 verified.** Implemented the responsive application shell, keyboard skip link and independent API/database status updates. Added the frontend test runner and regression coverage. Fixed two transitive npm advisories within compatible version ranges. One frontend test and all 2,235 backend tests passed. Frontend lint, production build, npm audit, compilation, pip check and Git checks passed. Next task is authentication. Previous checkpoint `03e9fdf`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
