@@ -25,10 +25,10 @@ CodePulse is an intelligent software auditing platform designed to analyze GitHu
 | Database Driver | Psycopg |
 | Database Migrations | Alembic |
 | HTTP Client | Axios, HTTPX |
-| Testing | Pytest |
-| AI Integration (Planned) | Gemini API |
-| Background Processing (Planned) | Celery, Redis |
-| Containerization (Planned) | Docker |
+| Testing | Pytest, Vitest, React Testing Library, Playwright, axe |
+| AI integration | Optional server-side Gemini API |
+| Background processing | PostgreSQL job leases and a supervised Python worker |
+| Deployment | Docker Compose, Nginx, PostgreSQL, Redis readiness and an egress proxy |
 
 ## Project Structure
 
@@ -46,12 +46,14 @@ CodePulse is an intelligent software auditing platform designed to analyze GitHu
 3. Install dependencies using `pip install -r requirements.txt`.
 4. Copy the root `.env.example` file into `backend/.env`.
 5. Configure PostgreSQL credentials.
-6. Start the backend using `python -m uvicorn app.main:app --reload`.
+6. Apply the database schema using `python -m alembic upgrade head`.
+7. Start the backend using `python -m uvicorn app.main:app --reload`.
+8. In a second backend terminal run `python -m app.worker` with the same environment.
 
 ### Frontend Setup
 
 1. Navigate to the frontend directory.
-2. Run `npm install`.
+2. Run `npm ci`.
 3. Copy `.env.example` to `.env`.
 4. Run `npm run dev`.
 
@@ -72,14 +74,14 @@ CodePulse is an intelligent software auditing platform designed to analyze GitHu
 ## Development Roadmap
 
 - [x] Phase 1 — Project Foundation
-- [ ] Phase 2 — GitHub Repository Integration
-- [ ] Phase 3 — Repository Intelligence
-- [ ] Phase 4 — Code Quality Analyzer
-- [ ] Phase 5 — Security Analyzer
-- [ ] Phase 6 — Architecture and Performance Analysis
-- [ ] Phase 7 — AI Recommendation Engine
-- [ ] Phase 8 — Scan Orchestration and Persistence
-- [ ] Phase 9 — Frontend Development
+- [x] Phase 2 — GitHub Repository Integration
+- [x] Phase 3 — Repository Intelligence
+- [x] Phase 4 — Static Code Quality Analysis
+- [x] Phase 5 — Security Analysis
+- [x] Phase 6 — Architecture and Performance Analysis
+- [x] Phase 7 — AI Recommendations
+- [x] Phase 8 — Scan Orchestration and Persistence
+- [x] Phase 9 — Frontend Dashboard
 - [ ] Phase 10 — Testing and Deployment
 
 ## Security
@@ -117,7 +119,7 @@ public GitHub repositories.
 | POST | /api/v1/repositories/snapshot |
 | POST | /api/v1/repositories/tree |
 | POST | /api/v1/repositories/files |
-| POST | /api/v1/repositories/intelligence | Generate a unified repository intelligence report |
+| POST | /api/v1/repositories/intelligence |
 
 ### Current Retrieval Limits
 
@@ -132,4 +134,4 @@ without executing it.
 
 ## Project Status
 
-Under active development.
+Start with the [development guide](docs/development-guide.md) or the [Compose deployment guide](docs/deployment-guide.md). The [API reference](docs/api-documentation.md) lists account, scan, finding, comparison, AI and export operations. The [project summary](docs/project-summary.md) describes the supported analyses and their limits.

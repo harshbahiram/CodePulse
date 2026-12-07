@@ -1,5 +1,7 @@
 # CodePulse - Architecture and Performance Analysis
 
+The released worker runs seven architecture and 23 performance checks against a shared commit-bound context. Each category has its own score and coverage status. The report UI shows classifiable layers, module coupling and cohesion, dependency cycles, bounded graph views and static performance dimensions. The sections below record the individual implementation steps. See the [project summary](project-summary.md) for the complete release inventory.
+
 ## Repository API
 
 `POST /api/v1/repositories/performance` accepts `{"repository_url":"https://github.com/example/project","branch":"main"}`. The report includes the commit, retrieval coverage, duration, rule findings and a confidence-weighted assessment. A partial scan with no weighted findings has a null score. A complete scan starts at 100 and deducts the sum of severity weights multiplied by confidence, once per fingerprint.

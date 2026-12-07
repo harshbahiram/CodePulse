@@ -108,6 +108,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.6 verified, 7 December 2026.** Added pull-request and push checks with a required aggregate status. actionlint passed. Both Windows and Linux ran 2,242 backend tests successfully, including separate PostgreSQL integration. All 20 frontend tests and both browser scenarios passed, as did the production build, dependency audits, Bandit, Ruff, pip check, compilation and Compose readiness. Hosted Actions execution and branch protection require repository-side configuration. Next task is release documentation. Previous checkpoint `92c4d30`.
 
+**Step 10.7 verified, 7 December 2026.** Updated README and published the backend, database, AI, API, security, development, deployment, testing and release guides. Reviewed the endpoint inventory against the running OpenAPI schema and confirmed the 75 CodePulse rule IDs. Local links in 13 documents resolved. The backend passed 2,242 tests, compilation, pip check and diff checks. Next task is the live release workflow. Previous checkpoint `7c0e0cd`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
