@@ -60,7 +60,30 @@ class FindingType(str, Enum):
     VULNERABLE_DEPENDENCY = "vulnerable_dependency"
     PATH_TRAVERSAL = "path_traversal"
     INSECURE_RANDOMNESS = "insecure_randomness"
-    INSECURE_TRANSPORT = "insecure_transport" 
+    INSECURE_TRANSPORT = "insecure_transport"
+    LAYER_VIOLATION = "layer_violation"
+    HIGH_COUPLING = "high_coupling"
+    LOW_COHESION = "low_cohesion"
+    CIRCULAR_DEPENDENCY = "circular_dependency"
+    GOD_MODULE = "god_module"
+    ARCHITECTURAL_COMPLEXITY = "architectural_complexity"
+    INEFFICIENT_LOOP = "inefficient_loop"
+    REPEATED_COMPUTATION = "repeated_computation"
+    INEFFICIENT_DATA_STRUCTURE = "inefficient_data_structure"
+    N_PLUS_ONE_QUERY = "n_plus_one_query"
+    INEFFICIENT_DATABASE_QUERY = "inefficient_database_query"
+    RESOURCE_LEAK = "resource_leak"
+    BLOCKING_ASYNC_OPERATION = "blocking_async_operation"
+    EXCESSIVE_MEMORY_USAGE = "excessive_memory_usage"
+    INEFFICIENT_STRING_OPERATION = "inefficient_string_operation"
+    INEFFICIENT_ALGORITHM = "inefficient_algorithm"
+    EXCESSIVE_MEMORY = "excessive_memory"
+    REDUNDANT_COMPUTATION = "redundant_computation"
+    BLOCKING_OPERATION = "blocking_operation"
+    DATABASE_WRITE_IN_LOOP = "database_write_in_loop"
+    REPEATED_TRANSACTION_COMMIT = "repeated_transaction_commit"
+    UNBOUNDED_DATABASE_QUERY = "unbounded_database_query"
+    INEFFICIENT_BULK_OPERATION = "inefficient_bulk_operation"
 
 class FindingLocation(BaseModel):
 
@@ -151,6 +174,31 @@ class FindingEvidence(BaseModel):
     observed_value: int | float | None = None
 
     threshold_value: int | float | None = None
+
+
+class SeverityStatistics(BaseModel):
+
+    critical: int = Field(default=0, ge=0)
+
+    high: int = Field(default=0, ge=0)
+
+    medium: int = Field(default=0, ge=0)
+
+    low: int = Field(default=0, ge=0)
+
+    info: int = Field(default=0, ge=0)
+
+    @property
+    def total(self) -> int:
+
+        return (
+            self.critical
+            + self.high
+            + self.medium
+            + self.low
+            + self.info
+        )
+
 
 class Finding(BaseModel):
 
