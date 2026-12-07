@@ -24,6 +24,8 @@ npm audit --audit-level=low
 
 The browser tests use installed Edge on Windows. On Linux install the browser once with `npx playwright install --with-deps chromium`. Playwright starts Vite on loopback port 4175 and tests desktop and mobile layouts, authenticated navigation, accessibility, scanning and download with controlled responses. The live deployment workflow is documented in the final report.
 
+For the live acceptance check, start a disposable Compose stack, then run `npm run test:deployment -- http://127.0.0.1:8080` from the frontend directory. It creates a random test account and two saved scans of the public `pypa/sampleproject` repository. It requires GitHub connectivity through the egress proxy. The browser follows the real queue, opens the report tabs, validates all three download formats, restores its session and compares the two runs. AI remains off in this live test. The backend PostgreSQL integration test exercises successful AI generation using a controlled provider.
+
 CI uses Ruff for syntax and undefined-name checks, pip-audit for Python advisories, Bandit for application security checks, and a Compose startup test. GitHub repository administrators can require the **Required verification** job in branch protection. Every implementation checkpoint also requires `git diff --check` and a reviewed, credential-checked staged diff.
 
 Run `python -m benchmarks.token_windows` from the backend to compare independent and batched redacted-source extraction on deterministic input. This benchmark measures one processing step and includes an equality assertion.

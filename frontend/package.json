@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:deployment": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -14,7 +14,7 @@ Phase 6 and Phase 7 passed their backend integration suites. Verified capabiliti
 
 ## Remaining work and acceptance criteria
 
-Phases 8 and 9 are implemented as of 6 December 2026. Verification includes authenticated submission, worker processing and export on a disposable PostgreSQL instance, component tests and desktop/mobile browser workflows. Phase 10 begins with full-application integration verification.
+Phases 6 through 10 are complete as of 7 December 2026. The live acceptance workflow registered a user, ran two full-category scans through the containerized worker, reviewed the reports in Chromium, exported all three formats and compared the scans. The suite separately verified nonempty findings and successful AI generation with controlled provider responses. The table preserves the original acceptance criteria.
 
 | Step | Work and verification |
 | --- | --- |

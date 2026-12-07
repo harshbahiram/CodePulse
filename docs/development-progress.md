@@ -110,6 +110,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.7 verified, 7 December 2026.** Updated README and published the backend, database, AI, API, security, development, deployment, testing and release guides. Reviewed the endpoint inventory against the running OpenAPI schema and confirmed the 75 CodePulse rule IDs. Local links in 13 documents resolved. The backend passed 2,242 tests, compilation, pip check and diff checks. Next task is the live release workflow. Previous checkpoint `7c0e0cd`.
 
+**Step 10.8 verified, 7 December 2026.** Added and ran the opt-in production browser test twice. Both runs registered users, scanned the public PyPA sample project twice via the real worker with isolated PostgreSQL storage, opened all report sections, validated PDF/JSON/CSV downloads, restored the session, compared reports and signed out. Output remained provisional for incomplete coverage. Both PostgreSQL fixture cases passed including all-category findings and mocked AI. Final regression run passed 2,242 backend tests, 20 component tests, two browser scenarios, lint, compilation, pip check and production build. All implementation phases are complete. Previous checkpoint `dc24f55`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
