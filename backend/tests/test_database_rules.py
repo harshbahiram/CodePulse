@@ -40,7 +40,8 @@ def scan(analyzer, source):
 def test_registered_rules():
     registry = create_default_performance_registry()
 
-    assert registry.total_rules == 11
+    registered = {rule.metadata.rule_id for rule in registry.get_all_rules()}
+    assert {"PERF-007", "PERF-008", "PERF-009", "PERF-010", "PERF-011"} <= registered
 
 
 @pytest.mark.parametrize(
@@ -306,7 +307,7 @@ for user in users:
 
     data = result.model_dump(mode="json")
 
-    assert data["enabled_rules"] == 11
+    assert data["enabled_rules"] == len(analyzer.registry.get_enabled_rules())
 
     assert data["findings"][0]["rule_id"] == (
         "PERF-009"

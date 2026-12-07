@@ -174,7 +174,10 @@ class RepositoryContextService:
     def build_context(
         self,
         repository_url: str,
-        branch: str | None = None
+        branch: str | None = None,
+        *,
+        max_files: int | None = None,
+        max_bytes: int | None = None,
     ) -> ContextBuildResult:
 
         snapshot = (
@@ -250,7 +253,7 @@ class RepositoryContextService:
 
         for entry in candidates:
 
-            if attempted_files >= MAX_INTELLIGENCE_FILES:
+            if attempted_files >= min(MAX_INTELLIGENCE_FILES, max_files or MAX_INTELLIGENCE_FILES):
 
                 limit_reached = True
 
@@ -258,7 +261,7 @@ class RepositoryContextService:
 
             if (
                 attempted_bytes + entry.size
-                > MAX_INTELLIGENCE_BYTES
+                > min(MAX_INTELLIGENCE_BYTES, max_bytes or MAX_INTELLIGENCE_BYTES)
             ):
 
                 limit_reached = True

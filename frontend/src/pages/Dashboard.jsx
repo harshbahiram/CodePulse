@@ -1,87 +1,38 @@
-import { useEffect, useState } from "react";
-import { Activity, Database, Server } from "lucide-react";
-import { healthAPI } from "../services/api";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
+import useQuery from "../services/useQuery";
+import QueryState from "../components/QueryState";
 
-function Dashboard() {
-    const [backendStatus, setBackendStatus] = useState("Checking...");
-    const [databaseStatus, setDatabaseStatus] = useState("Checking...");
-
-    useEffect(() => {
-        const checkServices = async () => {
-            try {
-                const response = await healthAPI.checkBackend();
-                setBackendStatus(response.data.status);
-            } catch {
-                setBackendStatus("unavailable");
-            }
-
-            try {
-                const response = await healthAPI.checkDatabase();
-                setDatabaseStatus(response.data.status);
-            } catch {
-                setDatabaseStatus("unavailable");
-            }
-        };
-
-        checkServices();
-    }, []);
-
-    return (
-        <div className="min-h-screen bg-slate-950 text-white p-10">
-
-            <div className="flex items-center gap-3 mb-3">
-                <Activity className="text-blue-500" size={36} />
-
-                <h1 className="text-4xl font-bold">
-                    CodePulse
-                </h1>
-            </div>
-
-            <p className="text-slate-400 mb-10">
-                AI-Powered GitHub Repository Auditor
-            </p>
-
-            <h2 className="text-xl font-semibold mb-5">
-                System Status
-            </h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-                    <Server className="text-blue-400 mb-4" />
-
-                    <h3 className="text-lg font-semibold">
-                        Backend API
-                    </h3>
-
-                    <p className={
-                        backendStatus === "healthy"
-                            ? "text-green-400 mt-2"
-                            : "text-slate-400 mt-2"
-                    }>
-                        {backendStatus}
-                    </p>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-                    <Database className="text-purple-400 mb-4" />
-
-                    <h3 className="text-lg font-semibold">
-                        PostgreSQL Database
-                    </h3>
-
-                    <p className={
-                        databaseStatus === "healthy"
-                            ? "text-green-400 mt-2"
-                            : "text-slate-400 mt-2"
-                    }>
-                        {databaseStatus}
-                    </p>
-                </div>
-
-            </div>
-        </div>
-    );
+export default function Dashboard() {
+  const query = useQuery("/scans/overview");
+  const data = query.data;
+  return <><header className="page-head"><div><p className="eyebrow">Workspace</p>
+    <h1>Overview</h1></div><Link className="btn primary" to="/scans/new"><Plus size={16}/> New scan</Link></header>
+    {!data ? <QueryState query={query}/> : <>
+      <section className="grid stats" aria-label="Audit totals">
+        {[[data.total_repositories,"Repositories"],[data.total_scans,"Scans"],
+          [data.critical,"Critical findings"],[data.high,"High findings"]].map(([value,label]) =>
+          <div className="stat" key={label}><p>{label}</p><strong>{value}</strong></div>)}
+      </section>
+      <div className="dashboard-grid"><section className="panel"><h2>Recent scans</h2>{!data.recent.length ?
+        <p className="empty">Your first scan will appear here.</p> : <div className="scroll"><table><thead><tr>
+        <th>Repository</th><th>Started or queued</th><th>Status</th></tr></thead><tbody>{data.recent.map(s =>
+          <tr key={s.id}><td><Link to={'/scans/'+s.id}>{s.repository}</Link></td>
+            <td>{new Date(s.created_at).toLocaleString()}</td><td><span className={'badge '+s.status}>{s.status}</span></td></tr>
+        )}</tbody></table></div>}</section>
+        <section className="panel"><h2>Scan activity</h2><p className="muted">Last seven days · UTC</p>
+        <ul className="activity">{data.activity.map(d => <li key={d.date}>
+          <span>{d.date.slice(5)}</span><meter min="0" max={Math.max(1,...data.activity.map(item=>item.count))}
+           value={d.count} aria-label={'Scans on '+d.date}/><b>{d.count}</b></li>)}</ul></section></div>
+      <section className="panel"><h2>Repository health</h2><p className="muted">Scores from the latest report for each recently audited repository.</p>
+       {!data.health.length ? <p className="empty">No reports available.</p> :
+        <div className="scroll"><table><thead><tr><th>Repository</th>{["Quality","Security","Architecture","Performance"].map(k=><th key={k}>{k}</th>)}</tr></thead>
+          <tbody>{data.health.map(row=><tr key={row.scan_id}><td>{row.repository}<br/><small>{row.branch}</small></td>
+            {["code_quality","security","architecture","performance"].map(k=><td key={k}>{row.assessments[k]?.score ?? "—"}
+              {row.assessments[k]?.status === "provisional" && <small> (provisional)</small>}</td>)}</tr>)}</tbody></table></div>}</section>
+      <section className="panel"><h2>Recent improvements</h2>{data.improvements.length ? <ul>{data.improvements.map(i =>
+        <li key={i.repository+i.category}>{i.repository} · {i.category.replaceAll("_"," ")} · {i.previous} → {i.current}</li>)}</ul> :
+        <p className="empty">No score increases between comparable complete assessments.</p>}</section>
+    </>}
+  </>;
 }
-
-export default Dashboard;

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, field_validator
 from sqlalchemy import URL
 
 
@@ -24,12 +24,27 @@ class Settings(BaseSettings):
     DB_NAME: str
     DB_USER: str
     DB_PASSWORD: SecretStr
+    REDIS_URL: SecretStr | None = None
+    OUTBOUND_PROXY: str | None = None
 
     # GitHub configuration
-    GITHUB_TOKEN: SecretStr
+    GITHUB_TOKEN: SecretStr = SecretStr("")
     GITHUB_API_BASE_URL: str = "https://api.github.com"
     GITHUB_API_TIMEOUT: int = 30
     GITHUB_API_VERSION: str = "2022-11-28"
+
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_MODEL: str = Field(default="gemini-3.5-flash-lite", pattern=r"^[a-z0-9][a-z0-9.-]{0,79}$")
+    GEMINI_TIMEOUT: float = Field(default=15.0, ge=1, le=60)
+    GEMINI_RETRIES: int = Field(default=1, ge=0, le=2)
+
+    @field_validator("DEBUG", mode="before")
+    @classmethod
+    def normalize_release_mode(cls, value):
+        # Windows build environments may export DEBUG=release globally.
+        if isinstance(value, str) and value.strip().lower() == "release":
+            return False
+        return value
 
     @property
     def DATABASE_URL(self) -> URL:

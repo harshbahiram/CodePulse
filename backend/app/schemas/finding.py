@@ -84,6 +84,8 @@ class FindingType(str, Enum):
     REPEATED_TRANSACTION_COMMIT = "repeated_transaction_commit"
     UNBOUNDED_DATABASE_QUERY = "unbounded_database_query"
     INEFFICIENT_BULK_OPERATION = "inefficient_bulk_operation"
+    REDUNDANT_COLLECTION_COPY = "redundant_collection_copy"
+    UNBOUNDED_FILE_READ = "unbounded_file_read"
 
 class FindingLocation(BaseModel):
 
