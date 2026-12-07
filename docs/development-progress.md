@@ -106,6 +106,8 @@ The application must analyze repository source code without executing untrusted 
 
 **Step 10.5 verified.** Built both Linux images and started an isolated Compose project. PostgreSQL applied 0001_audit, Redis and database readiness passed, and web/API/worker health passed. The gateway served the SPA and returned a real public repository branch through allowlisted HTTPS egress. Fixed a Linux npm lockfile mismatch and a concurrent Docker image-tag collision. All 2,242 backend and 20 frontend tests passed with build, dependency, lint and diff checks. Next task is CI. Previous checkpoint c662b36.
 
+**Step 10.6 verified, 7 December 2026.** Added pull-request and push checks with a required aggregate status. actionlint passed. Both Windows and Linux ran 2,242 backend tests successfully, including separate PostgreSQL integration. All 20 frontend tests and both browser scenarios passed, as did the production build, dependency audits, Bandit, Ruff, pip check, compilation and Compose readiness. Hosted Actions execution and branch protection require repository-side configuration. Next task is release documentation. Previous checkpoint `92c4d30`.
+
 ## 2. Existing Technology Stack
 
 ### Backend
