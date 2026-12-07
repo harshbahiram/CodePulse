@@ -622,3 +622,20 @@ POST /api/v1/repositories/intelligence
 - Progress reporting.
 - Report caching.
 - Code quality and security analysis.
+
+## Analyzer Result Reuse
+
+The orchestrator reuses dependency analysis results
+during framework detection.
+
+Framework and dependency reports are passed directly
+to the structure analyzer.
+
+Python AST objects are reused during symbol extraction,
+and extracted import symbols are reused during
+dependency graph construction.
+
+Standalone analyzer execution remains supported.
+
+Full AST consolidation across framework and entry
+point detection remains a future improvement.
