@@ -134,4 +134,6 @@ without executing it.
 
 ## Project Status
 
+Release acceptance passed on 7 December 2026. The [final project report](docs/final-project-report.md) records the actual test counts, live scan results and remaining external checks.
+
 Start with the [development guide](docs/development-guide.md) or the [Compose deployment guide](docs/deployment-guide.md). The [API reference](docs/api-documentation.md) lists account, scan, finding, comparison, AI and export operations. The [project summary](docs/project-summary.md) describes the supported analyses and their limits.

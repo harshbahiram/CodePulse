@@ -2,6 +2,8 @@
 
 ## 1. Project Overview
 
+**Release status, 7 December 2026.** All planned phases passed local acceptance. The [final report](final-project-report.md) records the release evidence. The dated entries below preserve the development history.
+
 ### Verified execution log, 4 December 2026
 
 The repository audit started on `dev-harsh` at `bb23409`. Created `docs/remaining-development-plan.md`, fixed release-mode DEBUG parsing in `backend/app/core/config.py`, declared the installed Bandit version in `backend/requirements.txt`, and added four settings tests in `backend/tests/test_settings.py`. Initial pytest collection produced 17 errors. After the fix, the full backend suite passed all 2,136 tests with one upstream deprecation warning. PostgreSQL health, Python compilation, pip check, frontend lint and the frontend build passed. The frontend has no test script. Next task is verifying the working-tree implementation of Step 6.9.
@@ -111,6 +113,8 @@ The application must analyze repository source code without executing untrusted 
 **Step 10.7 verified, 7 December 2026.** Updated README and published the backend, database, AI, API, security, development, deployment, testing and release guides. Reviewed the endpoint inventory against the running OpenAPI schema and confirmed the 75 CodePulse rule IDs. Local links in 13 documents resolved. The backend passed 2,242 tests, compilation, pip check and diff checks. Next task is the live release workflow. Previous checkpoint `7c0e0cd`.
 
 **Step 10.8 verified, 7 December 2026.** Added and ran the opt-in production browser test twice. Both runs registered users, scanned the public PyPA sample project twice via the real worker with isolated PostgreSQL storage, opened all report sections, validated PDF/JSON/CSV downloads, restored the session, compared reports and signed out. Output remained provisional for incomplete coverage. Both PostgreSQL fixture cases passed including all-category findings and mocked AI. Final regression run passed 2,242 backend tests, 20 component tests, two browser scenarios, lint, compilation, pip check and production build. All implementation phases are complete. Previous checkpoint `dc24f55`.
+
+**Final release report, 7 December 2026.** Recorded the 75-rule inventory, 37 API operations, live verification evidence, test and build results, database revision, security boundaries, deployment steps, commit history and remaining external checks. Verified the document links and reran the full backend suite with 2,242 passes. No required development phase remains. Previous checkpoint `180bb18`.
 
 ## 2. Existing Technology Stack
 
